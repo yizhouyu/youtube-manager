@@ -798,3 +798,4 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   `thumbnail/editorial_src`, 1.5 s each under his own goodbye line, then a 6 s series card (room for end-screen
   elements). 1.1 s per photo was too fast to read the place labels (director seat); labels over bright sky need a
   feathered dark plate.
+- **A card animation shorter than its card loops (136 QA r2).** The route map was shortened to `dur` 6.0 for a longer final hold, but the card stayed 8.5 s, so `render` looped `route.mp4`: the finished map showed for ~1 s, then the route started again and faded out half-drawn. Pad the clip to the card length (`ffmpeg -vf tpad=stop_mode=clone:stop_duration=<s>` → `route_hold.mp4`) or make the card exactly the animation length; check the last 3 s of every map card on the preview.
