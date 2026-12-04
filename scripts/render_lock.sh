@@ -4,6 +4,7 @@
 # Slot 1 is free whenever no heavy job runs. Further slots (up to MAX_SLOTS, default 2) open only
 # while the Mac has headroom: memory free >= MIN_FREE % (memory_pressure), swap used <= MAX_SWAP_MB,
 # and 1-minute load < MAX_LOAD. Otherwise the job waits and re-checks every 15 s.
+# A job in slot 2+ is paused (SIGSTOP) while memory free < 15 % or swap > 9 GB, and resumed at >= 30 %.
 # PRIO 1 = most important (default 2). A waiting job never takes a slot while a more important
 # job is waiting. Slot = atomic mkdir; a slot or wait marker left by a dead process is cleared.
 LOCK=/tmp/yt-heavy-job.lock   # slot 1 (scripts/status.py reads it); slot n>1 is $LOCK.n
@@ -67,4 +68,19 @@ while :; do
 done
 echo $$ > "$SLOT/pid"; echo "P$PRIO $*" > "$SLOT/cmd"; rm -f "$ME"
 headroom; echo "$(date '+%m-%d %H:%M') start $(basename "$SLOT") ($WHY) $*" >> "$LOG"
-"$@"
+# Run the job in its own process group, so the whole job (python → ffmpeg) can be paused or stopped together.
+perl -e 'setpgrp(0, 0); exec @ARGV or exit 127' "$@" &
+JOB=$!
+trap 'kill -CONT -- "-$JOB" 2>/dev/null; kill -TERM -- "-$JOB" 2>/dev/null; exit 143' INT TERM
+paused=""
+while kill -0 "$JOB" 2>/dev/null; do
+  sleep 10 & wait $!  # interruptible, so a TERM reaches the trap at once
+  [ "$SLOT" = "$LOCK" ] && continue  # slot 1 is never paused
+  headroom
+  if [ -z "$paused" ] && { [ "${free:-100}" -lt 15 ] || [ "${swap:-0}" -gt 9000 ]; }; then
+    kill -STOP -- "-$JOB" 2>/dev/null && paused=1 && echo "$(date '+%m-%d %H:%M') pause $(basename "$SLOT") ($WHY) $*" >> "$LOG"
+  elif [ -n "$paused" ] && [ "${free:-0}" -ge 30 ] && [ "${swap:-0}" -le 9000 ]; then
+    kill -CONT -- "-$JOB" 2>/dev/null; paused=""; echo "$(date '+%m-%d %H:%M') resume $(basename "$SLOT") ($WHY)" >> "$LOG"
+  fi
+done
+wait "$JOB"
