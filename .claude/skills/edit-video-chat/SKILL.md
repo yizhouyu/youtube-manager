@@ -455,6 +455,8 @@ back into the file (poll it; add questions any time, the pages pick them up with
 (give either anchor; the other is filled from the EDL). `... questions "<project>" list` shows answers.
 
 ## 2d. Note + tag fact-check pass — before the FIRST preview (creator, 2026-10-22: 「以后能不能做到第一遍就改对」)
+
+**Unverified ≠ cut (creator, 2026-12-04: 「你查不到出处就删了这样不好 比如导游说的那就放着」「in general你不用删那么多」).** What a guide or the creator says on camera stays even when no source is found. Only a clear contradiction gets a short calm correction note, and the line still stays. The fact-check governs our own notes and narration, not their speech. Don't crop or cut footage to hide lodging signs or exteriors; just don't write the lodging name ourselves.
 Every yellow note and place tag gets checked against **the frame on screen at that moment** and
 **a source**, before the creator ever sees the cut. Pull a still at each note's start and end and
 each tag's first frame, read them, and fix:
