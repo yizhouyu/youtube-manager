@@ -688,7 +688,8 @@ DEFAULTS = {
     "bbox": None,                # [south, west, north, east] shown on the map, required
     "frame": [0.05, 0.05, 0.95, 0.95],  # where bbox goes, as fractions of the frame (x0, y0, x1, y1)
     "fit": "contain", "align": [0.5, 0.5], "ref_lat": None,
-    "mode": "drive",             # default leg mode: drive | walk | straight
+    "mode": "drive",             # default leg mode: drive | walk | straight | none (no line: a jump, e.g. the
+                                 # next day starts somewhere else; the next pin still pops at the span end)
     "legs": None,                # per leg: {"mode": ..., "via": [[lat, lon], ...], "offset": px}
     "stops": [],                 # {"cn", "sub", "lat", "lon", "side", "halo", "en", "icons": [img, ...]}
     "spans": None,               # per leg [t0, t1] seconds; default spreads legs over the clip
@@ -774,6 +775,7 @@ class RouteMap:
         self.sans = font_path("sans", cfg["fonts"].get("sans"))
         self.graphs = {}
         self.legs = self._legs(verbose)
+        self.hidden = [lg["mode"] == "none" for lg in self.cfg["legs"]]
         self.P = [self.proj(st["lat"], st["lon"]) for st in cfg["stops"]]
         self.spans = self._spans()
         self.base = self._base()
@@ -794,8 +796,8 @@ class RouteMap:
             pts = [(a["lat"], a["lon"])] + [tuple(v) for v in lg.get("via", [])] + [(b["lat"], b["lon"])]
             ll, metres, roads = [pts[0]], 0.0, {}
             for p, q in zip(pts, pts[1:]):
-                if lg["mode"] == "straight":
-                    seg, m, r = [p, q], hav(p, q), {"straight": hav(p, q)}
+                if lg["mode"] in ("straight", "none"):
+                    seg, m, r = [p, q], hav(p, q), {lg["mode"]: hav(p, q)}
                 else:
                     seg, m, r = self.graph(lg["mode"]).route(p, q)
                 ll += seg[1:]
@@ -909,14 +911,14 @@ class RouteMap:
         d = ImageDraw.Draw(im)
         arrive = [cfg["first_pin"]] + [t1 for _, t1 in self.spans]
         prog = [ease((t - t0) / (t1 - t0)) for t0, t1 in self.spans]
-        for L, p in zip(self.legs, prog):  # halo under every leg first, so crossings stay clean
-            if p > 0:
+        for L, p, hid in zip(self.legs, prog, self.hidden):  # halo under every leg first, so crossings stay clean
+            if p > 0 and not hid:
                 poly, _ = partial(L, p)
                 if len(poly) > 1:
                     d.line(poly, fill=col["halo"], width=round(cfg["route_halo_width"] * k), joint="curve")
         hr = cfg["head_r"] * k
-        for L, p in zip(self.legs, prog):
-            if p <= 0:
+        for L, p, hid in zip(self.legs, prog, self.hidden):
+            if p <= 0 or hid:
                 continue
             poly, e = partial(L, p)
             dashed_poly(d, poly, col["route"], round(cfg["route_width"] * k), cfg["dash"] * k, cfg["gap"] * k)

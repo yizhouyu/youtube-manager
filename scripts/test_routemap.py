@@ -95,6 +95,12 @@ with tempfile.TemporaryDirectory() as td:
         im = m.frame(t)
         assert im.size == (640, 360)
     assert not any(im.convert("RGB").getpixel((x, 180)) == col["land"] for x in range(5, 150, 10)), "panel drawn"
+    # leg mode "none" (ep 133: a day break between two stops): no line drawn, the next pin still pops
+    cfg2 = dict(cfg, legs=["drive", "none", "straight"], panel=None, flight=None)
+    m2 = rm.RouteMap(cfg2, verbose=False)
+    assert m2.hidden == [False, True, False]
+    a = m.frame(1.0).convert("RGB"); b = m2.frame(1.0).convert("RGB")
+    assert a.tobytes() != b.tobytes(), "the hidden leg leaves no line"
     try:
         rm.load_config({"stops": cfg["stops"], "legs": ["drive"]})
         raise AssertionError("leg count mismatch must raise")
