@@ -126,12 +126,14 @@ def alive(pid):
 def render_queue(ps):
     cmds = {pid: cmd for pid, _, cmd in ps}
     parts = []
-    if os.path.isdir(LOCK):
-        pid = open(f"{LOCK}/pid").read().strip() if os.path.exists(f"{LOCK}/pid") else ""
-        what = open(f"{LOCK}/cmd").read().strip() if os.path.exists(f"{LOCK}/cmd") else "?"
+    for slot in [LOCK] + sorted(glob.glob(f"{LOCK}.*")):  # slot 1, then slots 2… (render_lock.sh MAX_SLOTS)
+        if not os.path.isdir(slot):
+            continue
+        pid = open(f"{slot}/pid").read().strip() if os.path.exists(f"{slot}/pid") else ""
+        what = open(f"{slot}/cmd").read().strip() if os.path.exists(f"{slot}/cmd") else "?"
         el = next((el for p, el, _ in ps if str(p) == pid), None)
-        parts.append(f"运行中 {cut(what, 50)}" + (f" · 已跑 {dur(el)}" if el is not None else " · 进程已退出（残留锁）"))
-    else:
+        parts.append(f"运行中 {cut(what, 40)}" + (f" · 已跑 {dur(el)}" if el is not None else " · 进程已退出（残留锁）"))
+    if not parts:
         parts.append("空闲")
     waiting = []
     for f in sorted(glob.glob(f"{WAITDIR}/*")):

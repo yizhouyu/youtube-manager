@@ -70,9 +70,9 @@ must be resumable from disk alone:
   lines ("P4 YouTube uploaded <id>"), and in STATE.md, so an interrupted publish never re-uploads.
 
 
-**One heavy job at a time (creator, 2026-10-09: the CPU maxed out with three parallel renders).** Renders,
-stage renders, sim bakes, Demucs and whisper batches run one at a time machine-wide, ≤2 workers, under
-`nice -n 10`, wrapped in `scripts/render_lock.sh <cmd…>` (waits for the lock). Parallel agents are fine;
+**Heavy jobs go through the resource gate (creator, 2026-10-09: the CPU maxed out with three parallel renders; 2026-12-04: 「可以看看 CPU utilization，还有 memory utilization，就别爆了，但是可以适当地 parallelization」).** Renders,
+stage renders, sim bakes, Demucs and whisper batches run wrapped in `scripts/render_lock.sh <cmd…>`, ≤2 workers each, under
+`nice -n 10`. The gate allows up to 2 heavy jobs machine-wide: the second starts only while memory free ≥ 35 %, swap ≤ 6 GB and load < 80 % of cores; otherwise it waits (log: `/tmp/yt-heavy-job.log`). Parallel agents are fine;
 their heavy compute queues through the lock. Put this rule in every director/QA brief.
 
 ## One ASR at a time
