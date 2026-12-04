@@ -69,7 +69,7 @@ done
 echo $$ > "$SLOT/pid"; echo "P$PRIO $*" > "$SLOT/cmd"; rm -f "$ME"
 headroom; echo "$(date '+%m-%d %H:%M') start $(basename "$SLOT") ($WHY) $*" >> "$LOG"
 # Run the job in its own process group, so the whole job (python → ffmpeg) can be paused or stopped together.
-perl -e 'setpgrp(0, 0); exec @ARGV or exit 127' "$@" &
+perl -e 'setpgrp(0, 0); exec { $ARGV[0] } @ARGV or exit 127' "$@" &  # block form: never via sh, even for one arg with spaces
 JOB=$!
 trap 'kill -CONT -- "-$JOB" 2>/dev/null; kill -TERM -- "-$JOB" 2>/dev/null; exit 143' INT TERM
 paused=""
