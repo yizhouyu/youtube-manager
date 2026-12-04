@@ -115,6 +115,11 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
 - **`scan` used to crash on a broken 1 KB clip** (DJI stub with duration N/A). It now writes a black placeholder sheet
   and `dur 0`; skip such clips everywhere else too.
 
+- **Seven directors on one trip share one heavy-job lock (Guatemala 131–137, 2026-12-04).** A queued `render --preview`
+  waited behind five other renders/Demucs jobs (load average ~30; even `glob` + `json.dump` took minutes). Queue the
+  preview as soon as the EDL lints clean, then do covers, Shorts specs, clip_index and HANDOFF while it waits; rebuild
+  the EDL freely before the lock is granted (the renderer reads it when it starts).
+
 ## Speech → subtitles
 
 - **Model choice matters more than prompt tricks.** Qwen3-ASR-1.7B (MLX) with a `--context` list of
@@ -198,6 +203,12 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
 - **A number stays whole on one line (124, 2026-11-10):** 「10块钱」, never 「…10块」 | 「钱…」 across two cues. When a
   vendor's chant or a price is the point of the shot and he asks for it, caption it (「冰箱贴，10块钱，10块钱」), even
   though background speakers are normally uncaptioned.
+
+- **Phrase-anchored captions from `scan/words` (131).** Writing each caption as `cap(clip, first_words, last_words, text)`
+  that looks up word times made a 66-shot first cut fast, with two traps: take *minimal* spans (a phrase like
+  「坐下来等了」 also matches inside 「我们又等了坐下来等了」 starting earlier), and search the end phrase only *after* the
+  start (「狮子」「火山」 occur several times in one clip). Then clamp each caption's end to 40 ms before the next one,
+  or lint reports every pair as overlapping.
 
 ## Picking and cutting shots
 
@@ -492,6 +503,15 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
   clip, `make_short` refuses to build. Append 2.5–3.5 s of muted B-roll that gives nothing away, e.g. the boat on the
   river after the photographers, or the opening shot's continuation, which also makes the Short loop.
 
+- **Spectral flatness of the Demucs instrumental stem flags shop/restaurant music without listening (131).** Per clip,
+  the median flatness of the no-vocals stem: crowd, fountain, sizzling and street sat at 0.2–0.55; the soup house,
+  airport curb and a shrine sat at 0.07–0.14 (tonal = music or hum). Combined with level (≥ −32 dBFS indoors) it picked
+  the four clips to play from their voice stem (`audio_src`). One Demucs pass over 65 clips + 6 candidate tracks
+  (32 min of audio) took ~8.5 min under load.
+- **ElevenLabs from Python: send a User-Agent.** `urllib` with no UA got HTTP 403 from the API; the same call with
+  `User-Agent: curl/8.0` and `output_format=mp3_44100_128` worked (192 kbps may need a higher plan). Mr. Chen
+  (eleven_v4) speaks Chinese at ~5.0 字/s, faster than Yunxi −5 % (~4.7): budget windows at 5 字/s + 0.5 s.
+
 ## Review surfaces (pages)
 
 - Plain Chinese, no jargon; default view shows only what's needed (keep / trim / subtitle text);
@@ -545,6 +565,10 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
   fridge-magnet wall worked instead: stop on 「我应该就买一个杭州」, the long video shows what he bought (99元) and ends on the
   magnets, and it echoes the main cover. `make_short.py` needs ~2.9 s after the last spoken line for the CTA: plan a quiet
   tail shot (the clip's own end may be too close; the build tells you how much is missing).
+
+- **B站 16:10 covers: re-crop from the source, don't blur-pad (131 art director).** `export_for_platforms`' default
+  pad mode adds blurred bands that read as a frame; build the 16:10 version from the same source frame with a taller
+  window and re-place the text. Also keep the title stroke thin (~4–5 % of the font size): 7.5 % read as a sticker.
 
 ## Sources behind the retention rules (research 2026-09-28)
 
@@ -723,3 +747,16 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
 - **Demucs lives in `~/.venvs/dmx` (11/15).** CLI `~/.venvs/dmx/bin/demucs -n htdemucs --two-stems vocals -j 2 -o out src/<clip>.wav …` run from `edit/stems/` (sources: `ffmpeg -vn -ac 2 -ar 44100 -c:a pcm_s16le stems/src/<clip>.wav`), one batch under `render_lock.sh`; MPS ≈ 20 s of audio per second. When the creator asks to keep more of a shop / mall / street-performance clip, give the restored speech the voice stem (`audio_src`) — raw audio carries the shop's music (126: 97 stems made after a review restored ~40 shop clips). A stem whose music bed drops < 10 dB (126's 0388) may hold sung vocals: whisper-check it or mute.
 
 - **Restored clips go in capture order (126, 11/15).** When adding back clips during review, insert each one by DJI clip number (= shooting order) inside its section, not "after the anchor the helper agent named": several 126 additions landed before the clips shot earlier (exterior after interior), and the creator caught it (「我记得我是在外面…拍了一些外景…然后再是进这个楼的。你好像把这些颠倒了」). After any batch insert, scan the EDL for clip-number inversions and justify or fix each.
+
+- **An archival photo from the same angle makes the strongest then/now (134, 12/04).** A public-domain 1881–82 Maudslay photo of Tikal Temple I (Wikimedia Commons) matched his own plaza shot almost exactly. A sepia hold → diagonal-seam wipe → his live shot (`134 edit/scripts/make_thennow.py`, Pillow frames, `--stills` animatic, `--hook` 2.6 s excerpt) carried the narration and became cover B 「140年前 / 现在」; a 2.6 s flash of the wipe in the cold open pays the cover off by 0:08. Ask the research agent for PD archival photos of any landmark the episode shows. Label the age loosely (「140年前」, 「约1882年」) when the source gives a range.
+- **Never name an animal the frame can't show (134).** He said 「有一只 toucan」 and the 2.7K frame, even zoomed, held only leaves. The note became 「巨嘴鸟藏在树冠里，很难看清」 and the 「大家都在看鸟」 beat turned into an honest joke. Check the bird/animal on full-res frames before a species note, a hunting zoom or a Short built on it.
+- **A clean voice stem can reveal words the mix hides (134 0834).** On a party-boat clip the Demucs stem ASR heard a phrase that might be a personal name where the mix ASR had heard 「下雨 直接跟你打招呼」. Skipped that span. When you put a shot on a voice stem, re-transcribe the stem and read it for names before captioning.
+- **ElevenLabs from Python urllib: 403 with the default UA / a 192 kbps `output_format` on a pay-as-you-go key (12/04);** `mp3_44100_128` + a curl-like User-Agent works. The key can't list models (`models_read` missing): test with a 2-character call instead.
+- **Agent shells: the aliased `ls` can hang for minutes in some project folders** (two 120 s timeouts on 12/04). Use `/bin/ls` in scripts.
+- **Narration needs on-screen text (134 QA1).** ElevenLabs lines without yellow notes left muted viewers, captions.srt and the English track without the narration. Write the note next to every `voiceover` line when you place it (split at the TTS pauses).
+
+
+- **Place/time `tag` strings must not start with 📍/⏰ (132, 2026-12-04).** The title-style tag draws its own pin/clock icon, and Songti has no emoji glyph, so 「📍 安提瓜」 rendered as pin + tofu box + text in all 7 tags; both panel seats and QA caught it. Write the bare text (「安提瓜 Antigua」「早上8点半」); the renderer picks the icon (`is_time_tag` matches 点).
+- **A running counter of a natural event (132, Fuego eruptions).** What the panel fixed on v1: count only what the camera shows and say so (「镜头里拍到13次」, not 「看到14次」 — he also says it erupts every 20 min, so a small total reads wrong); land every pop's sound in a speech gap (QA found 5 of 14 rumbles masking his words) and keep it ~0.3 gain; hide the pill during unrelated stretches (meals, descent); drop events that bunch up (three pops in 12 s right after 「20分钟左右喷一次」 looked fake); never let a top note share the top-right with the pill. Derive the pips after `tighten` (132 `build_edl.py --derive`), or skips shift every pop.
+- **Night lava on a phone (132).** DJI 2.7K night shots of a distant crater read as a red dot: punch in 1.5–1.7× on the crater (static `zoom`), and lift quiet night ambience +6…+10 dB (gasps at −20 LU under the cut read as a frozen video). Re-using the cold-open shot later needs a tighter framing or it doesn't land twice.
+- **Narration captions from ElevenLabs (132).** The renderer now subtitles narration from `tts/<id>.json`; when the caption should show digits but the voice said Chinese numerals, map the spoken character alignment onto the display text with a character diff (132 `scripts/vo_sidecars.py`) and keep `spoken_text`. Fewer commas in the display text = clause-sized captions (the renderer splits at every comma; 「1541年」 alone on screen looked broken).
