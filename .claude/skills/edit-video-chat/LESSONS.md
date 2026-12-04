@@ -779,3 +779,22 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
 - **Re-listen to every regenerated TTS line (133).** Regenerating an ElevenLabs line with the same text changed 「煎过」 into something both whisper models heard as 「坚果」; rewording (「下锅煎」) fixed it. A line approved once is not approved after a re-roll.
 - **`render_lock.sh` with ONE argument went through `sh` (133, fixed 1ba340c).** perl's one-argument `exec @ARGV` is a shell command, so a script path containing spaces failed with exit 127 and the queued job silently did nothing. Fixed with the block form; still check a queued job's log, not only its exit code.
 - **Route map across two days (133):** routemap leg mode `"none"` draws no line between the last stop of day 1 and the first of day 2 (the next pin still pops), so an overview never shows a road nobody drove.
+
+- **Check the creator's practical tips against the operator before putting them on a card (137).** He asked for narration
+  of 「坐右边，只有右侧能拍得最清楚」; the airline's own tour page says the plane circles twice to port and twice to
+  starboard. The card became 「我们坐右边」 (his experience) with the airline's line under it, and the narration says both.
+  A big imperative title over a contradicting caption still reads as a contradiction (viewer seat) — word the title as
+  experience, not a rule.
+- **Waiting on a background job: `kill -0 <pid>` in a loop, never `pgrep -f <name>` (137).** The waiter's own shell
+  command line contains the name, so `until ! pgrep -f make_assets.sh` never ends; two waiters hung this way.
+- **Route map that returns to its first stop (137):** listing the start again as a last stop draws pin ⑤ over pin ①.
+  Keep the outbound stops only and draw the way back with `"flight": {"from": <last idx>, "to": [x, y], "style": "arrow"}`
+  (frame fractions of the start pin, read off the preview jpg).
+- **A section's music onset decides whether a reveal lands (137 panel).** The Blue Hole appeared 16 LU quieter than the
+  10 s before it (the new track started from its intro while the old one had crossfaded out, flight shots muted). Start
+  the reveal's track a few seconds before the reveal with an `in` whose first swell lands on it, and give muted flight
+  shots their own cabin sound as a low bed (`audio: ambient`, `gain_db: -6`) instead of music-over-silence.
+- **Trip finale slideshow (137, trial from the SKILL):** one still per episode, copied read-only from each sibling's
+  `thumbnail/editorial_src`, 1.5 s each under his own goodbye line, then a 6 s series card (room for end-screen
+  elements). 1.1 s per photo was too fast to read the place labels (director seat); labels over bright sky need a
+  feathered dark plate.
