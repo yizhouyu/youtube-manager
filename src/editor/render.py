@@ -1073,29 +1073,75 @@ def legacy_trims(gains_db):
     return [0.0 if g is None else g - med for g in gains_db]
 
 
+VO_CAPTION_MIN = 8   # a clause shorter than this joins its neighbour (same sentence)
 VO_CAPTION_MAX = 26  # characters per narration caption (one 16:9 line holds ~28; longer clauses split evenly)
 
 
 def _vo_chunks(text, starts, ends):
     """Split a narration line into caption chunks: clauses at punctuation, and a clause longer than
-    VO_CAPTION_MAX split into even parts (never a short orphan). Each chunk is timed from the
-    per-character alignment. -> [(t0, t1, text)] relative to the file start."""
+    VO_CAPTION_MAX split into even parts (never a short orphan). Short clauses (< VO_CAPTION_MIN) join a
+    neighbour inside the same sentence ("十字架山，以前叫…" stays one caption, never a 0.4 s flash).
+    Inner spaces of Latin names are kept. Each chunk is timed from the per-character alignment.
+    -> [(t0, t1, text)] relative to the file start."""
     clauses, cur = [], []
     for i, ch in enumerate(text):
         cur.append(i)
         if ch in "。！？；!?;，、,：:" or i == len(text) - 1:
             clauses.append(cur)
             cur = []
-    out = []
+    groups = []   # [(idx list, ends_sentence)]
     for c in clauses:
-        idx = [j for j in c if text[j] not in "，。、；：,.;:！？!? "]
+        idx = [j for j in c if text[j] not in "，。、；：,.;:！？!?"]   # keep inner spaces (Cerro del Manchén)
+        while idx and text[idx[0]].isspace():
+            idx.pop(0)
+        while idx and text[idx[-1]].isspace():
+            idx.pop()
         if not idx:
             continue
+        end = text[c[-1]] in "。！？；!?;" or c[-1] == len(text) - 1
+        if (groups and not groups[-1][1] and len(groups[-1][0]) + len(idx) + 1 <= VO_CAPTION_MAX
+                and min(len(groups[-1][0]), len(idx)) < VO_CAPTION_MIN):
+            groups[-1] = (groups[-1][0] + [-1] + idx, end)   # -1 = a "，" between joined clauses
+        else:
+            groups.append((idx, end))
+    def latin(j):
+        return j >= 0 and text[j].isascii() and text[j].isalnum()
+
+    def inside(idx, q):   # q splits a Latin word or a multi-word Latin name ("Benque Viejo")
+        lo, hi = q - 1, q
+        while lo > 0 and text[idx[lo]].isspace():
+            lo -= 1
+        while hi < len(idx) - 1 and text[idx[hi]].isspace():
+            hi += 1
+        return latin(idx[lo]) and latin(idx[hi])
+
+    out = []
+    for idx, _end in groups:
         n = -(-len(idx) // VO_CAPTION_MAX)
         size = -(-len(idx) // n)
-        for k in range(0, len(idx), size):
-            part = idx[k:k + size]
-            out.append((starts[part[0]], ends[part[-1]], "".join(text[j] for j in part)))
+        cuts, prev = [], 0
+        for c in range(size, len(idx), size):   # never split inside a Latin word ("Benq|ue Viejo")
+            best = c
+            for d in range(0, size):
+                for q in (c - d, c + d):
+                    if prev < q < len(idx) and not inside(idx, q):
+                        best = q
+                        break
+                else:
+                    continue
+                break
+            if best > prev:
+                cuts.append(best)
+                prev = best
+        bounds = [0] + cuts + [len(idx)]
+        for k, k2 in zip(bounds, bounds[1:]):
+            part = [j for j in idx[k:k2]]
+            while part and (part[-1] == -1 or text[part[-1]].isspace()):
+                part = part[:-1]
+            while part and (part[0] == -1 or text[part[0]].isspace()):
+                part = part[1:]
+            if part:
+                out.append((starts[part[0]], ends[part[-1]], "".join("，" if j == -1 else text[j] for j in part)))
     return out
 
 
