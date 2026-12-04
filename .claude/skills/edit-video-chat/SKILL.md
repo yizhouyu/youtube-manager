@@ -385,6 +385,7 @@ Use plain food words ("美食中心" for a food court, "牛肉" not a guessed cu
 **Chinese places stay Chinese only (creator, 2026-10-02).** Names of places in China (苏州, 北京, 故宫…) need no English or pinyin gloss. English-first and bilingual naming is for places abroad.
 
 **Subtitles are only what people said (creator, 2026-10-02).** White speech captions carry only the creator's and other people's real speech. TTS narration text and the editor's explanations go in the yellow note style (`kind: "note"`), never as a white speech subtitle.
+**AI narration is subtitled too (creator, 2026-12-04: 「如果有用 AI 配音的话，也应该有字幕显示出来」).** The renderer does it: every narration line (`voiceover` entry, or a `tts/` file used as shot sfx) gets light-blue bottom captions, timed from its sidecar `tts/<name>.json` (`text` + ElevenLabs `alignment`; without alignment the text is spread evenly). Always save that sidecar (or put `text` on the entry). Don't duplicate the narration as a note. If someone talks at the same time, the narration caption moves to the top. `"captions": false` on an entry turns it off. They also go into the exported .srt.
 
 **When something is said twice, keep the best take (creator, 2026-10-02).** Drop the other take entirely. If the first take's picture is useful, it can serve as B-roll under the kept take, muted.
 

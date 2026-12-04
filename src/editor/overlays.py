@@ -255,6 +255,7 @@ def _cached(cache_dir, key, render):
 
 
 NOTE_COLOR = (255, 226, 130, 255)
+NARRATION_COLOR = (214, 236, 255, 255)  # AI narration captions: speech size, a cool tint so they read as the narrator, not a person
 
 
 PAPER_NOTE = {"bg": (246, 238, 218, 236), "fg": (28, 40, 70, 255), "bar": (191, 13, 62, 255)}
@@ -681,7 +682,8 @@ DEFAULT_NOTE_STYLE = "title"   # what new EDLs set (creator pick 2026-11-10); no
 
 
 def subtitle(text, w, h, cache_dir, kind="speech", pos="bottom", style="yellow"):
-    """kind='speech' (what people say, white) or 'note' (editor's explanatory caption for a
+    """kind='speech' (what people say, white), 'narration' (AI voiceover, light blue, speech size) or
+    'note' (editor's explanatory caption for a
     silent shot — soft yellow, slightly smaller, so viewers can tell it isn't dialogue).
     style (EDL "note_style") for notes: 'title' = 片头字, warm-white Songti with soft shadows and no plate,
     the default from 2026-11-10 (the renderer blurs the video under its feathered scrim, see title_note_box);
@@ -704,7 +706,7 @@ def subtitle(text, w, h, cache_dir, kind="speech", pos="bottom", style="yellow")
         size, lines, f, cx, y = _caption_layout(d, text, w, h, kind, pos)
         lh = int(size * 1.3)
         for ln in lines:
-            d.text((cx, y), ln, font=f, fill=NOTE_COLOR if kind == "note" else "white", anchor="ma",
+            d.text((cx, y), ln, font=f, fill={"note": NOTE_COLOR, "narration": NARRATION_COLOR}.get(kind, "white"), anchor="ma",
                    stroke_width=max(2, size // 8), stroke_fill=(0, 0, 0, 230))
             y += lh
         return im

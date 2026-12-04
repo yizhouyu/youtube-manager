@@ -542,6 +542,12 @@ def render_segment_video(edl, shot, fps_str, preset, cache, clean=False):
                 ovs.append((png, a0, a1, 0, (lerp(xs, w, x0), lerp(ys, h, y0))))
             else:
                 ovs.append((overlays.arrow(m.get("label", ""), m["x"], m["y"], w, h, ov_dir), a0, a1, 0))
+        speech = [(c["t0"], c["t1"]) for c in E.shot_subs(shot) if c.get("kind", "speech") == "speech"]
+        for c in shot.get("_vo_subs", []):  # AI narration captions (attach_vo_captions)
+            a, b = c["t0"], min(c["t1"], dur)
+            if b > a:  # someone talking at the same time keeps the bottom; the narration goes on top
+                pos = "top" if any(x0 < b and x1 > a for x0, x1 in speech) else "bottom"
+                ovs.append((overlays.subtitle(c["text"], w, h, ov_dir, "narration", pos), a, b, 0))
         for s in E.shot_subs(shot):
             ns = edl.get("note_style", "yellow")
             fade = 0.15 if ns in ("paper", "glass", "title") and s.get("kind") == "note" else 0
@@ -1067,6 +1073,85 @@ def legacy_trims(gains_db):
     return [0.0 if g is None else g - med for g in gains_db]
 
 
+VO_CAPTION_MAX = 26  # characters per narration caption (one 16:9 line holds ~28; longer clauses split evenly)
+
+
+def _vo_chunks(text, starts, ends):
+    """Split a narration line into caption chunks: clauses at punctuation, and a clause longer than
+    VO_CAPTION_MAX split into even parts (never a short orphan). Each chunk is timed from the
+    per-character alignment. -> [(t0, t1, text)] relative to the file start."""
+    clauses, cur = [], []
+    for i, ch in enumerate(text):
+        cur.append(i)
+        if ch in "。！？；!?;，、,：:" or i == len(text) - 1:
+            clauses.append(cur)
+            cur = []
+    out = []
+    for c in clauses:
+        idx = [j for j in c if text[j] not in "，。、；：,.;:！？!? "]
+        if not idx:
+            continue
+        n = -(-len(idx) // VO_CAPTION_MAX)
+        size = -(-len(idx) // n)
+        for k in range(0, len(idx), size):
+            part = idx[k:k + size]
+            out.append((starts[part[0]], ends[part[-1]], "".join(text[j] for j in part)))
+    return out
+
+
+def vo_captions(edl):
+    """[{t0, t1, text, kind: "narration"}] on the output timeline for every narration line (`voiceover`
+    entries and TTS lines used as shot sfx). Text and timing come from the line's sidecar JSON
+    (`tts/<name>.json`: {"text", "alignment": ElevenLabs character timings}); without alignment the
+    text is spread evenly over the file. Creator 2026-12-04: AI narration gets subtitles too.
+    Set "captions": false on an entry to leave it uncaptioned."""
+    out = []
+    for path, t0, dur, entry in voiceover_spans(edl) + tts_sfx_spans(edl):
+        if entry.get("captions") is False:
+            continue
+        side = os.path.splitext(path)[0] + ".json"
+        meta = {}
+        if os.path.exists(side):
+            with open(side, encoding="utf-8") as f:
+                meta = json.load(f)
+        text = (entry.get("text") or meta.get("text") or "").strip()
+        if not text:
+            continue
+        al = meta.get("alignment") or {}
+        chars = al.get("characters")
+        if chars and "".join(chars) == text and len(al.get("character_start_times_seconds", [])) == len(chars):
+            starts, ends = al["character_start_times_seconds"], al["character_end_times_seconds"]
+        else:
+            step = dur / max(1, len(text))
+            starts = [i * step for i in range(len(text))]
+            ends = [(i + 1) * step for i in range(len(text))]
+        for a, b, t in _vo_chunks(text, starts, ends):
+            if a < dur:
+                out.append({"t0": t0 + a, "t1": t0 + min(b, dur) + 0.25, "text": t, "kind": "narration"})
+    out.sort(key=lambda x: x["t0"])
+    for x, y in zip(out, out[1:]):  # captions never overlap: each ends where the next begins
+        x["t1"] = min(x["t1"], y["t0"])
+    return out
+
+
+def attach_vo_captions(edl, shots):
+    """Give each shot `_vo_subs` (shot-local narration captions) so its segment burns them in and its
+    cache key changes when the narration does."""
+    tl = dict(edl, shots=shots, _order=[s["id"] for s in edl["shots"]])
+    caps = vo_captions(tl)
+    rows, _ = E.timeline(tl)
+    for s, st in rows:
+        d = E.shot_dur(s)
+        mine = [{"t0": round(max(0.0, c["t0"] - st), 3), "t1": round(min(d, c["t1"] - st), 3), "text": c["text"]}
+                for c in caps if c["t1"] > st and c["t0"] < st + d]
+        mine = [c for c in mine if c["t1"] - c["t0"] >= 0.2]
+        if mine:
+            s["_vo_subs"] = mine
+        else:
+            s.pop("_vo_subs", None)
+    return caps
+
+
 def mix_voiceover(edl, voice_wav, total):
     """Mix the `voiceover` layer (and TTS lines used as sfx) into the concatenated dialogue track in
     place. -> a summary dict for render_status.json, or False when there is nothing to mix."""
@@ -1309,6 +1394,7 @@ def render(project, mode):
                          f"seg_{preset['w']}{'_clean' if mode == 'package' else ''}")
     os.makedirs(cache, exist_ok=True)
     shots = E.active_shots(edl)
+    attach_vo_captions(edl, shots)
     try:
         level_info = None
         if mode != "package":
@@ -1339,7 +1425,7 @@ def render(project, mode):
                       "-filter_complex", f"[1:a]atrim=start_sample={h0}:end_sample={h0 + m['body']}[a]",
                       "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", os.path.join(pkg, f"{i:03d}_{s['clip']}.mp4")])
             with open(os.path.join(pkg, "captions.srt"), "w", encoding="utf-8") as f:
-                f.write(E.to_srt(E.timeline_subs(edl)))
+                f.write(E.to_srt(sorted(E.timeline_subs(edl) + vo_captions(dict(edl, shots=shots, _order=[x["id"] for x in edl["shots"]])), key=lambda c: c["t0"])))
             status.set(state="done", step="素材包已导出", progress=1.0, output=pkg, mode=mode)
             return pkg
 
@@ -1387,7 +1473,7 @@ def render(project, mode):
             except Exception as e:  # never fail a render over it
                 print(f"[render] preview meta not written: {e}", flush=True)
         with open(os.path.join(edit, "captions.srt"), "w", encoding="utf-8") as f:
-            f.write(E.to_srt(E.timeline_subs(dict(edl, shots=shots))))
+            f.write(E.to_srt(sorted(E.timeline_subs(dict(edl, shots=shots)) + vo_captions(dict(edl, shots=shots, _order=[x["id"] for x in edl["shots"]])), key=lambda c: c["t0"])))
         status.set(state="done", step=f"完成 {int(total // 60)}:{int(total % 60):02d}", progress=1.0,
                    output=out, mode=mode, duration=total,
                    audio=dict(master, voiceover=vo_info or None, dialogue_level=level_info, cuts=len(xfades),
