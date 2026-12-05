@@ -8,7 +8,9 @@ grab one frame as STORED (-noautorotate) and one AS DISPLAYED (rotation applied)
   * Vision face detection: faces are found far more reliably the right way up;
   * sky cue: in outdoor frames the top band is brighter / bluer than the bottom band.
 Prints one line per clip: UPRIGHT-AS-DISPLAYED (the flag is right), FLIPPED (the flag makes it wrong: put the clip
-in the EDL "noautorotate" list), or UNSURE (no text, faces or sky — e.g. a top-down shot of a plate: look at it).
+in the EDL "noautorotate" list), or UNSURE (no readable text or faces: look at the side-by-side sheet it writes).
+Bogus flags are common on DJI Pocket clips: 90-degree flags on close/top-down shots (135 0920, 0957) and -180 when
+the gimbal points straight down (137 0063). Brightness alone never decides (it was wrong on 135).
 DJI metadata: the djmd track of an Osmo Pocket 3 holds per-frame ISO, zoom ratio and white balance only — no
 gimbal pitch/attitude (checked 2026-12-05 on ep 137); the dbgi track is ISP debug data. So a top-down shot is
 reported as a hint ("pitch unknown") and the decision rests on the image cues. Frames go to a temp dir
@@ -22,10 +24,19 @@ SWIFT = os.path.join(REPO, "scripts", "orient_check.swift")
 
 
 def rotation(path):
-    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                          "stream_side_data=rotation", "-of", "csv=p=0", path], capture_output=True, text=True).stdout
-    vals = [v.strip() for v in out.split() if v.strip()]
-    return int(float(vals[0])) if vals else 0
+    """Display-matrix rotation of the first video stream in degrees (0 if none). Reads ffprobe JSON so it
+    works whatever the side-data printing format of the installed ffprobe is."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_streams", "-of", "json", path],
+                         capture_output=True, text=True).stdout
+    try:
+        st = (json.loads(out or "{}").get("streams") or [{}])[0]
+    except ValueError:
+        return 0
+    for sd in st.get("side_data_list") or []:
+        if "rotation" in sd:
+            return int(round(float(sd["rotation"])))
+    tag = (st.get("tags") or {}).get("rotate")
+    return int(round(float(tag))) if tag else 0
 
 
 def duration(path):
@@ -72,35 +83,65 @@ def main():
         rot = rotation(c)
         if rot == 0 and "--all" not in sys.argv:
             continue
-        d = duration(c)
-        if d <= 0:
-            continue
+        d = duration(c) or 1.0
         stem = os.path.splitext(os.path.basename(c))[0]
         frames = []
         for k, t in enumerate([d * 0.3, d * 0.7]):
             a = os.path.join(td, f"{stem}_{k}_displayed.png")
             b = os.path.join(td, f"{stem}_{k}_stored.png")
-            grab(c, t, a, raw=False)
-            grab(c, t, b, raw=True)
+            try:
+                grab(c, t, a, raw=False)
+                grab(c, t, b, raw=True)
+            except Exception as e:  # keep the clip in the report even if a frame grab fails
+                print(f"[warn] {stem}: frame grab failed at {t:.1f}s ({e})", flush=True)
+                continue
             frames += [a, b]
         rows.append((stem, rot, frames))
-    v = vision([f for _, _, fs in rows for f in fs])
+    print(f"scanned {len(clips)} clips in {raw_dir}; {len(rows)} to check", flush=True)
+    v = vision([f for _, _, fs in rows for f in fs]) if rows else {}
     print(f"{'clip':34} {'rot':>5}  verdict                 cues (displayed vs stored)")
     for stem, rot, fs in rows:
+        if not fs:
+            print(f"{stem:34} {rot:>5}  UNSURE (no frames grabbed; look)", flush=True)
+            continue
         disp = sum(score(v.get(f, {"text_conf": 0, "face_conf": 0}), sky(f)) for f in fs[0::2])
         stor = sum(score(v.get(f, {"text_conf": 0, "face_conf": 0}), sky(f)) for f in fs[1::2])
         cues = sum(v.get(f, {}).get("text_chars", 0) + 3 * v.get(f, {}).get("faces", 0) for f in fs)
+        lean = "displayed" if disp > stor else "stored"
         if rot == 0:
             verdict = "UPRIGHT" if disp >= stor else "UNSURE (stored looks better?)"
-        elif cues == 0 and abs(disp - stor) < 0.3:
-            verdict = "UNSURE (no text/faces/sky; top-down? look)"
+        elif cues == 0:
+            # brightness alone was wrong on 135 0920/0957 (bogus 90-degree flags on top-down/close shots): never decide on it
+            verdict = f"UNSURE (no text/faces; brightness leans {lean}; look at the sheet)"
         elif disp > stor + 0.15:
-            verdict = "UPRIGHT-AS-DISPLAYED" + (" (brightness cue only: glance at it)" if cues == 0 else "")
+            verdict = "UPRIGHT-AS-DISPLAYED"
         elif stor > disp + 0.15:
-            verdict = "FLIPPED -> noautorotate" + (" (brightness cue only: glance at it)" if cues == 0 else "")
+            verdict = "FLIPPED -> noautorotate"
         else:
-            verdict = "UNSURE (cues disagree; look)"
-        print(f"{stem:34} {rot:>5}  {verdict:23} {disp:+.2f} vs {stor:+.2f}  text/face cues {cues}")
+            verdict = "UNSURE (cues disagree; look at the sheet)"
+        print(f"{stem:34} {rot:>5}  {verdict:23} {disp:+.2f} vs {stor:+.2f}  text/face cues {cues}", flush=True)
+    if rows:
+        sheet = os.path.join(td, "orient_sheet.jpg")
+        tiles = []
+        for stem, rot, fs in rows:
+            if not fs:
+                continue
+            a, b = Image.open(fs[0]), Image.open(fs[1])
+            h = 240
+            a = a.resize((int(a.width * h / a.height), h)); b = b.resize((int(b.width * h / b.height), h))
+            t = Image.new("RGB", (a.width + b.width + 20, h + 30), "black")
+            t.paste(a, (0, 30)); t.paste(b, (a.width + 20, 30))
+            from PIL import ImageDraw
+            ImageDraw.Draw(t).text((6, 6), f"{stem}  rot {rot}   left: AS DISPLAYED   right: STORED (noautorotate)", fill="yellow")
+            tiles.append(t)
+        if tiles:
+            W = max(t.width for t in tiles)
+            out = Image.new("RGB", (W, sum(t.height for t in tiles)), "black")
+            y = 0
+            for t in tiles:
+                out.paste(t, (0, y)); y += t.height
+            out.save(sheet, quality=85)
+            print("sheet (look at every UNSURE):", sheet)
     if "--keep" in sys.argv:
         print("frames:", td)
 
