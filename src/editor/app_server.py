@@ -703,10 +703,56 @@ def token(proj):
     return t
 
 
+_DUR = {}   # (path, mtime, size) -> seconds
+
+
+def _media_seconds(path):
+    """ffprobe duration of one file, cached by path + mtime + size (the sidebar polls every 30 s)."""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return 0.0
+    key = (path, st.st_mtime, st.st_size)
+    if key not in _DUR:
+        try:
+            out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                                 capture_output=True, text=True, timeout=20).stdout.strip()
+            _DUR[key] = float(out)
+        except (ValueError, subprocess.SubprocessError, OSError):
+            _DUR[key] = 0.0
+    return _DUR[key]
+
+
+def durations(proj):
+    """(原片 seconds, 成片 seconds) for the sidebar (creator 2026-12-05). 原片 = every clip in 01 - Unedited (the scan's
+    meta.json when it covers them all, else ffprobe); 成片 = the newest preview, so it follows each new render. 0 = none."""
+    raw_dir = os.path.join(proj, "01 - Unedited")
+    try:
+        clips = [f for f in os.listdir(raw_dir) if f.lower().endswith(VIDEO_EXT) and not f.startswith("._")]
+    except OSError:
+        clips = []
+    raw = 0.0
+    try:
+        with open(os.path.join(edit_dir(proj), "scan", "meta.json"), encoding="utf-8") as f:
+            meta = json.load(f)
+        names = {os.path.splitext(c)[0] for c in clips}
+        if names and names <= set(meta):
+            raw = sum(float(meta[n].get("dur") or 0) for n in names)
+    except (OSError, ValueError, AttributeError):
+        pass
+    if not raw:
+        raw = sum(_media_seconds(os.path.join(raw_dir, c)) for c in clips)
+    fs = [os.path.join(edit_dir(proj), "preview.mp4")] + glob.glob(os.path.join(edit_dir(proj), "previews", "preview-*.mp4"))
+    fs = [f for f in fs if os.path.isfile(f)]
+    cut = _media_seconds(max(fs, key=os.path.getmtime)) if fs else 0.0
+    return raw, cut
+
+
 def episode_info(proj):
     st = status(proj)
+    raw, cut = durations(proj)
     return {"path": proj, "name": os.path.basename(os.path.normpath(proj)), "label": label(proj),
-            "chip": st[0], "chip_text": st[1], "ro": not writable(proj)}
+            "chip": st[0], "chip_text": st[1], "ro": not writable(proj), "raw_s": round(raw), "cut_s": round(cut)}
 
 
 @app.get("/")
@@ -841,6 +887,7 @@ html.noside:not(.native) .top{padding-left:52px}
 .ep b{font:500 var(--fs)/18px var(--font-num);font-variant-numeric:tabular-nums;color:var(--text-3);min-width:24px}
 .ep .nm{min-width:0;line-height:18px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:break-word}
 .ep .chip{grid-column:2;justify-self:start;margin-top:3px}
+.ep .dur{grid-column:2;justify-self:start;margin-top:3px;font:400 var(--fs-xs)/16px var(--font-num);font-variant-numeric:tabular-nums;color:var(--text-3)}
 .chip{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-xs);line-height:20px;padding:0 8px;border-radius:999px;font-weight:500}
 .chip::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
 .chip.review{color:var(--st-review);background:var(--st-review-bg)}
@@ -963,8 +1010,11 @@ const TABS=[['cover','封面'],['raw','素材'],['cut','成片'],['shorts','Shor
 let EP=null, cur=null, others=[], ACTS={};   // ACTS: tab -> the page's header {acts, meta} (appbridge.py)
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 function chip(e){return e.ro?'<span class="chip ro">只读</span>':(e.chip?`<span class="chip ${e.chip}">${esc(e.chip_text)}</span>`:'')}
+// 原片 / 成片 length under each episode (creator 2026-12-05); 成片 follows the newest preview
+function hms(s){s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`}
+function durs(e){const a=[];if(e.raw_s)a.push('原片 '+hms(e.raw_s));if(e.cut_s)a.push('成片 '+hms(e.cut_s));return a.length?`<span class="dur">${a.join(' · ')}</span>`:''}
 function row(e){const n=/^\d+$/.test(e.label)?e.label:'';
-  return `<div class="ep${EP&&EP.path===e.path?' on':''}" data-p="${esc(e.path)}" title="${esc(e.path)}"><b>${esc(n)}</b><span class="nm">${esc(n?e.name.replace(/^\d+ - /,''):e.name)}</span>${chip(e)}</div>`}
+  return `<div class="ep${EP&&EP.path===e.path?' on':''}" data-p="${esc(e.path)}" title="${esc(e.path)}"><b>${esc(n)}</b><span class="nm">${esc(n?e.name.replace(/^\d+ - /,''):e.name)}</span>${chip(e)}${durs(e)}</div>`}
 // 待整理 (creator 2026-11-10): a trip's raw dump not split into episodes yet. The agent does the split; the row only shows it is waiting.
 function tripRow(t){return `<div class="ep trip" data-t="${esc(t.name)}" title="${esc(t.path)}"><b></b><span class="nm">${esc(t.name)}</span><span class="chip todo">待整理 · ${t.clips} 个素材</span></div>`}
 async function list(){const [eps,trips]=await Promise.all([fetch('/api/episodes').then(r=>r.json()),fetch('/api/trips').then(r=>r.json()).catch(()=>[])]);
