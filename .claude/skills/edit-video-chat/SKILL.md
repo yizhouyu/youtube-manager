@@ -121,6 +121,7 @@ As soon as the creator hands over a folder, start these side by side (subagents)
 - `ffprobe` every clip: duration, `creation_time` (GoPro writes the camera's local clock with
   a `Z` suffix — don't trust it as UTC; sanity-check against daylight in the frames), color
   transfer (HLG/HDR needs tone-mapping first).
+- **Orientation (creator 2026-12-05, 137: a breakfast shot played upside down):** run `./venv/bin/python scripts/orient_check.py "<project>"` at C1. It lists every clip whose display matrix rotation ≠ 0 (DJI Pocket flags −180 when the gimbal flips pointing straight down) and compares the stored vs displayed frame with Vision text/faces + a sky/brightness cue: FLIPPED → put the clip in the EDL `noautorotate` list (in the build script); UNSURE → look at the frames (`--keep`). DJI's djmd track has no gimbal attitude (only ISO/zoom/WB), so the image cues decide.
 - Contact sheet per clip: `fps=1/max(2,dur/12),scale=320:-2,tile=6x2` (no `drawtext` in this
   ffmpeg — label with Pillow, see how `overlays.py` loads fonts). Stack 4 clips per image and
   **look at every one**.
