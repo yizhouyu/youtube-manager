@@ -784,7 +784,8 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   of 「坐右边，只有右侧能拍得最清楚」; the airline's own tour page says the plane circles twice to port and twice to
   starboard. The card became 「我们坐右边」 (his experience) with the airline's line under it, and the narration says both.
   A big imperative title over a contradicting caption still reads as a contradiction (viewer seat) — word the title as
-  experience, not a rule.
+  experience, not a rule. **Update (creator, same evening): he confirmed it circled both ways, 「坐哪边没关系」 — so when the
+  operator's fact contradicts the tip, lead with the fact (「坐哪边都可以」) and keep his on-camera line as said.**
 - **Waiting on a background job: `kill -0 <pid>` in a loop, never `pgrep -f <name>` (137).** The waiter's own shell
   command line contains the name, so `until ! pgrep -f make_assets.sh` never ends; two waiters hung this way.
 - **Route map that returns to its first stop (137):** listing the start again as a last stop draws pin ⑤ over pin ①.
