@@ -758,7 +758,7 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
 - **A clean voice stem can reveal words the mix hides (134 0834).** On a party-boat clip the Demucs stem ASR heard a phrase that might be a personal name where the mix ASR had heard 「下雨 直接跟你打招呼」. Skipped that span. When you put a shot on a voice stem, re-transcribe the stem and read it for names before captioning.
 - **ElevenLabs from Python urllib: 403 with the default UA / a 192 kbps `output_format` on a pay-as-you-go key (12/04);** `mp3_44100_128` + a curl-like User-Agent works. The key can't list models (`models_read` missing): test with a 2-character call instead.
 - **Agent shells: the aliased `ls` can hang for minutes in some project folders** (two 120 s timeouts on 12/04). Use `/bin/ls` in scripts.
-- **Narration needs on-screen text (134 QA1).** ElevenLabs lines without yellow notes left muted viewers, captions.srt and the English track without the narration. Write the note next to every `voiceover` line when you place it (split at the TTS pauses).
+- **Narration needs on-screen text (134 QA1).** Superseded 12/04: the renderer now subtitles every narration line from `tts/<id>.json` (light blue). Keep the sidecar; never repeat the narration as a yellow note.
 
 
 - **Place/time `tag` strings must not start with 📍/⏰ (132, 2026-12-04).** The title-style tag draws its own pin/clock icon, and Songti has no emoji glyph, so 「📍 安提瓜」 rendered as pin + tofu box + text in all 7 tags; both panel seats and QA caught it. Write the bare text (「安提瓜 Antigua」「早上8点半」); the renderer picks the icon (`is_time_tag` matches 点).
@@ -809,3 +809,14 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
     place it as a recap elsewhere; one map in the right place beats two.
   - "Explain more" means narrate quiet aerial/scenery stretches with sourced facts, not only the scenes where he
     asked on camera; restored quiet shots are the natural place for an extra line.
+
+- **More of his raw-review taste (2026-12-06, second Guatemala+Belize episode):**
+  - 「这段可以多留一点」 = extend that shot; 「这个clip可以留着」 = the whole clip with its sound. A talking clip used only as B-roll counts as dropped: he wants it as its own shot, speech and captions included.
+  - Shots of him or his travel partner walking, climbing, eating or posing are content, not transit. Keep them longer than the pace rules suggest.
+  - Hard-to-see animals: keep the clip and mark the animal (arrow, ring or spotlight at the place he points). If the animal can't be shown at all, shorten the clip rather than dwell on empty leaves.
+  - Cut his fillers and restarts out of the audio, not just the captions: 「然后呢」, a stray 「今天」, the first half of 「我们到…我们到了」. When he repeats a line several times (narrating a drive), keep only the last one.
+  - Context he knows but viewers don't (still sore from yesterday's hike, so walking slowly) goes on screen as a short note at that moment.
+  - A sign naming the region (「Yo ❤ Petén」) is a cue for a locator map + one narrated line on where the region is.
+  - Small practical lines (spending the last of the local currency) are keepers.
+  - Every episode ends with a next-episode teaser: one line plus 3–4 quick cuts from the next episode's raws (≈1.5 s each).
+
