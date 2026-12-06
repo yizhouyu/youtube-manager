@@ -836,3 +836,9 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   - Small practical lines (spending the last of the local currency) are keepers.
   - Every episode ends with a next-episode teaser: one line plus 3–4 quick cuts from the next episode's raws (≈1.5 s each).
 
+- **Third round of his raw-review taste (2026-12-06, a wildlife + class episode):**
+  - Focus beats wording: a good line on a soft, out-of-focus shot goes (「镜头对焦虚了」), and a clip's blurry first seconds are trimmed off even when the rest stays. Check sharpness at the in-point of every kept shot.
+  - A restriction on close shots of his travel partner is about her face, not her presence: with sunglasses on, her medium and close shots are welcome (「戴着墨镜就可以多留点」). Re-check such restrictions shot by shot instead of dropping whole clips.
+  - When he doubts his own on-camera explanation (「不知道是否准确」), verify it and say so on screen either way: a calm confirming note (with the one-line why) is as welcome as a correction.
+  - Lines the ASR garbled are not lost: he remembers what he said (「我们从 iguana 那边出来了」, heard as 「…危地马拉…」). Keep such a line's audio in the rough cut and flag it, rather than cutting it for an unreadable transcript.
+  - Guide talk he points at gets its translation and, where it helps, a fact note at the same moment (what the animal eats, why it climbs); a long English stretch can stay with captions on its key sentences.
