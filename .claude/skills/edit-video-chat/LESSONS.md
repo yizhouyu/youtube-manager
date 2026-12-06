@@ -883,3 +883,6 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
 - **No handheld shake in the first 3 seconds (creator, 2026-12-06).** Viewers who get a shaky opening leave or press
   「不想看」. Check the opening's global motion (phase correlation on 480-px frames: jitter well under 1 px/frame is
   fine) and swap a shaky open for a steady shot or a still.
+
+- **Narration never fights the clip's own sound (creator, 2026-12-06, after 131: "非常 conflicting").** Where an AI narration line plays, mute the shot's original sound and background (or duck it to inaudible) when what was said there doesn't matter ("路上卖水果"). If our own words there carry meaning, keep them and don't narrate over them. In practice: split a talking shot at the end of its last meaningful line, keep that part as voice, and make the narration part `audio: "mute"` (music carries); ambient-only narration shots are muted too.
+- **No handheld shake in the first 3 seconds (creator, 2026-12-06).** A shaky opening makes viewers tap 「不想看」. Measure it (frame-to-frame phase-correlation jitter on the first 3 s; Pocket gimbal shots sit near 0.05 px at 480 px wide) and swap a visibly shaky opener for a steady shot or a still frame.
