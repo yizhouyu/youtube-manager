@@ -800,3 +800,12 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   elements). 1.1 s per photo was too fast to read the place labels (director seat); labels over bright sky need a
   feathered dark plate.
 - **A card animation shorter than its card loops (136 QA r2).** The route map was shortened to `dur` 6.0 for a longer final hold, but the card stayed 8.5 s, so `render` looped `route.mp4`: the finished map showed for ~1 s, then the route started again and faded out half-drawn. Pad the clip to the card length (`ffmpeg -vf tpad=stop_mode=clone:stop_duration=<s>` → `route_hold.mp4`) or make the card exactly the animation length; check the last 3 s of every map card on the preview.
+
+- **What his raw-footage review asks for, in general (2026-12-06, from reviewing the Guatemala+Belize raws):**
+  - His notes are almost all "keep more": when he points at a clip it is usually one the cut dropped or trimmed for
+    pace (a check-in line cut off, a quiet window shot, a short island-hop clip). Panel/QA trims made for "pace" are
+    the first thing to undo; a dropped clip he marks means the whole clip, with its sound.
+  - When he asks for a graphic at a spot (a route map "here"), put it where he pointed, even if the playbook would
+    place it as a recap elsewhere; one map in the right place beats two.
+  - "Explain more" means narrate quiet aerial/scenery stretches with sourced facts, not only the scenes where he
+    asked on camera; restored quiet shots are the natural place for an extra line.
