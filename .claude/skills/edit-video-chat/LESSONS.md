@@ -870,3 +870,6 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   - A new day gets a real transition (a short Day 2 card), not only a title over the first shot.
   - Time spent is a story point on hikes and long transfers: put the up/down (or door-to-door) durations on screen, worked out from the camera clock and checked against the clips.
   - Unclear speech of his or his companion's is not a reason to drop a clip: keep it uncaptioned (「这段不用字幕，就拍下山」).
+
+- **AI narration never fights the live sound (creator, 2026-12-06, watching 131: 「非常 conflicting」).** Under every narration line, mute the shot's own sound (speech and background) unless what was said there matters; then keep that speech and move the narration elsewhere instead of covering it. Check every `voiceover` span against the shots it covers (`audio` voice/ambient = conflict). When a clip starts with a line worth keeping, split it: the line on `voice`, the rest under the narration on `mute`.
+- **The first 3 seconds must be steady (creator, 2026-12-06).** Viewers who open on a shaky handheld shot feel dizzy and tap 「不想看」. Measure it (phase correlation between frames of the preview's first 3 s, < ~1 px/frame at 480 px wide reads as steady), and replace an obviously shaky opening shot with a steadier one or a held frame.
