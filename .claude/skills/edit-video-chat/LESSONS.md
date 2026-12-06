@@ -875,3 +875,11 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
 - **The first 3 seconds must be steady (creator, 2026-12-06).** Viewers who open on a shaky handheld shot feel dizzy and tap 「不想看」. Measure it (phase correlation between frames of the preview's first 3 s, < ~1 px/frame at 480 px wide reads as steady), and replace an obviously shaky opening shot with a steadier one or a held frame.
 - **AI narration never fights the clip's own sound (creator, 2026-12-06, watching 131).** Under every narration line, mute (or push below audible) the shot's own sound and background, as long as what we said there doesn't matter (「路上卖水果」-type lines can go); if our own line is meaningful, keep it and don't narrate over it. Check every narration span against the shots under it after tighten (132 `build_edl.py --derive` mutes ambient shots under a narration line and lists any speech shot it overlaps).
 - **The first 3 s of a film are never a shaky handheld shot** (viewers feel sick and tap 「不想看」). Measure the opening shot's frame-to-frame motion; if it is visibly shaky, use a steady shot or a still frame there.
+- **AI narration never plays over live sound (creator, 2026-12-06, from the 131 review: 「非常 conflicting」).** Wherever a
+  narration line plays, mute the shot's own sound and background (engine, street, chatter) or pull it inaudibly low.
+  Only when what we said on camera matters does the live line stay, and then the narration moves off it, never on top.
+  Implement it in the build step, not by hand: split a talking shot at the end of his line so the narration starts on
+  the muted remainder, and run a pass that mutes every ambient shot overlapping a voiceover interval.
+- **No handheld shake in the first 3 seconds (creator, 2026-12-06).** Viewers who get a shaky opening leave or press
+  「不想看」. Check the opening's global motion (phase correlation on 480-px frames: jitter well under 1 px/frame is
+  fine) and swap a shaky open for a steady shot or a still.
