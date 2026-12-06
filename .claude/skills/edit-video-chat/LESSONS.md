@@ -332,6 +332,22 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
   slow `zoompan`, graded like the EDL, saved to `edit/outside/` and used as `pip` with `w: 1.0, border: 0,
   under_subs: true` put the face on screen under his line (cold open + the main telling).
 
+- **His first raw-footage review of a batch cut (Guatemala, 2026-12-06): we cut too much, and the fixes were small.**
+  - 「这段可以多留一点」 almost always pointed at the plain observations trimmed out of a clip he talks in (fruit stalls
+    on the street, a second fast-food menu, eating the dish to the end). Keep a talking clip's simple observations; trim
+    only retakes, fillers and dead air.
+  - Practical information people give him on camera stays, e.g. how a pharmacist told him to take a pill. Don't cut it as
+    "advice"; caption it as what was said.
+  - When something can't be shown the way it is usually seen (a landmark under scaffolding), and he says 「没有拍到经典的场景」,
+    lay a licensed photo of the classic view (Wikimedia CC, credit on screen and in the description) under that line for
+    about 4 s.
+  - Every episode ends with a next-episode teaser: one line plus 3–4 quick cuts from the next episode's own raw footage
+    (~8 s, text baked into the clip). He welcomes fast cuts like this.
+  - Captions: when he speaks to someone in passing (「你这个小朋友，你在卖东西」), drop the vocative 你; delete a restart
+    (「mole酱做的 mole酱裹的」) from the audio too; out-of-focus seconds go.
+  - Implausible ASR words that both models agree on (十字路 on a cobbled street, 香菇 for a green sauce) are still
+    worth a line in HANDOFF with the likely alternative (石子路, 浆果): he corrected both, and a flagged guess saves him a note.
+
 ## Audio & music
 
 - YouTube Audio Library "no attribution required" tracks are the only claim-safe music. Record
