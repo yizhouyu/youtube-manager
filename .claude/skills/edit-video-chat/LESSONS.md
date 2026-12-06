@@ -842,3 +842,12 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   - When he doubts his own on-camera explanation (「不知道是否准确」), verify it and say so on screen either way: a calm confirming note (with the one-line why) is as welcome as a correction.
   - Lines the ASR garbled are not lost: he remembers what he said (「我们从 iguana 那边出来了」, heard as 「…危地马拉…」). Keep such a line's audio in the rough cut and flag it, rather than cutting it for an unreadable transcript.
   - Guide talk he points at gets its translation and, where it helps, a fact note at the same moment (what the animal eats, why it climbs); a long English stretch can stay with captions on its key sentences.
+
+- **Raw-footage review taste (133 素材审片, 2026-12-06; 36 notes, almost all "keep more").** What he restored tells how he reads a rough cut:
+  - 「这个 clip 可以留着」 means the whole clip, not its best seconds. Short establishing or in-between clips (walking into the market, someone carrying a basket on her head, a plate piled up on the griddle, the tomato stall before the line) are part of the day for him; a rough cut that keeps only "talk + payoff" feels thin.
+  - Any clip that shows him or his companion (face, hands at work, eating, a shy look at the camera) stays; he asked why a clip of himself had been dropped. Check every 未用 clip with a person of ours in it before calling the cut done.
+  - A guide's hands-on demonstration is the essence of a cooking class: keep the whole technique (holding, turning, how deep to cut, the result) even when it runs past a minute. The guide's backstory around it can be cut, but then a note must say what he was talking about.
+  - While a guide explains, add short notes that state the point in plain words (where to cut, what the ingredient is, which label says what); he wants more of these, not fewer.
+  - Things he and the guide name on camera but couldn't identify (a dish, a plant, a label) are worth researching and naming on screen, even when the answer comes later as a re-hook.
+  - Every episode ends with a next-episode teaser: one line plus a few real shots of the next episode, not only a text card.
+  - Quick flash montages cut on the music's beat are welcome (e.g. a 1-s-per-shot market recap on a 120-bpm track's downbeats).
