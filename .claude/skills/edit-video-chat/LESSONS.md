@@ -859,3 +859,14 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   - Outside photos or clips about a place we couldn't film stay near 10 s; the rest of the explanation goes over our own footage or is dropped.
   - When he says a guide's talk can be replaced (「画面留着，讲解换你的」), keep the guide's whole shot, mute it, and narrate what the guide or the board covers (e.g. the periods read off his timeline board).
   - A word he supplies in review for a garbled line (「这里是占星的」) is the caption for that line; keep the shot's picture even where another line in it stays unclear (mute only that stretch).
+
+- **Fifth round of his raw-review taste (2026-12-06, an overnight-hike episode that was cut the hardest: 78 notes, ~55 of them "keep more").** Why the first cut lost so much, and what to do instead:
+  - A rule he gives about one line is narrow. He banned the explicit "come here and ride a horse" recommendation; the first cut also dropped four factual lines about riding (we arrived early because we rode) and he restored all of them. Cut exactly what he names, keep its neighbours.
+  - Panel and QA advice to trim "setup" and "logistics" for retention (meeting point, loading the van, paying, renting gear, the guide introducing himself, breakfast boxes, room assignments) is the opposite of his taste. The process of a trip is content to him; trim inside a clip, never drop the clip. His keep-more notes override a panel's pacing cuts.
+  - A natural event keeps its whole arc. He asked for an eruption clip to run "until here, that's one complete eruption" (start, peak, fall-off) and restored the two "most spectacular" stretches that had been skipped as repetitive. Count and pacing devices must not cost the event itself.
+  - Ambient-only clips with life in them stay: a dog barking at a rest stop, a parrot in a courtyard, a 360° pan of the camp, the camera on its tripod waiting, crowds on the trail. Keep the natural sound too (he asked to keep the bark).
+  - No captions that put words in an animal's mouth or label his joke (「（替狗说）」, 「好香」「好鲜美」). Keep his playful audio, uncaptioned or captioned only where it reads as his own line.
+  - A slip he corrects on camera (「一杯热的咖啡，哦不对，热的巧克力」) is cut back to the corrected words, audio included.
+  - A new day gets a real transition (a short Day 2 card), not only a title over the first shot.
+  - Time spent is a story point on hikes and long transfers: put the up/down (or door-to-door) durations on screen, worked out from the camera clock and checked against the clips.
+  - Unclear speech of his or his companion's is not a reason to drop a clip: keep it uncaptioned (「这段不用字幕，就拍下山」).
