@@ -105,6 +105,10 @@ def mark(project, step_id, note=""):
         raise SystemExit(f"unknown step {step_id}; one of {', '.join(IDS)}")
     st = load(project)
     st["done"][step_id] = {"at": f"{datetime.datetime.now():%Y-%m-%d %H:%M}", "note": note}
+    if step_id == "C7":   # proofread captions = the 素材 page may show them (footage_player); same marker as
+        scan = os.path.join(E.edit_dir(project), "scan")   # captions_clean --mark-proofread (missed on 133–137, 12/06)
+        if os.path.isdir(scan):
+            open(os.path.join(scan, ".proofread"), "a").close()
     return write(project, st)
 
 

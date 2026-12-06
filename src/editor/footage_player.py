@@ -69,11 +69,24 @@ def source_dir():
     return os.path.join(PROJECT, sub)
 
 
+def proofread():
+    """Captions count as proofread once scan/.proofread exists OR checkpoint C7 is marked done: 133–137 marked C7
+    with `checkpoint done C7` but never ran `captions_clean --mark-proofread`, so the 素材 page showed no captions
+    at all (creator 12/06: 「133-137 的素材审片页都没有能看到字幕 这是 bug」)."""
+    if os.path.exists(os.path.join(E.edit_dir(PROJECT), "scan", ".proofread")):
+        return True
+    try:
+        from .checkpoint import load as ck_load
+        return "C7" in ck_load(PROJECT).get("done", {})
+    except (OSError, ValueError):
+        return False
+
+
 def srt_path(clip):
     """Only PROOFREAD captions are ever shown (edit/scan/srt_clean, see captions_clean.py);
     raw whisper output never reaches the page. Re-proofread when the edit or glossary changed."""
     path = os.path.join(E.edit_dir(PROJECT), "scan", "srt_clean", clip + ".srt")
-    if not os.path.exists(os.path.join(E.edit_dir(PROJECT), "scan", ".proofread")):
+    if not proofread():
         return path + ".not-yet"  # the agent hasn't proofread this project yet: show no captions
     raw = os.path.join(E.edit_dir(PROJECT), "scan", "srt", clip + ".srt")
     if os.path.exists(raw) and not AB.RO:   # read-only project: show the proofread captions as they are

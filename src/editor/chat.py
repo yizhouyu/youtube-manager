@@ -593,7 +593,7 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
     b.onclick=e=>{e.stopPropagation();const v=inp.value.trim();inp.value=v?(v+(/[，。！？,.!?]$/.test(v)?'':'，')+t):t;grow();inp.focus();
       inp.setSelectionRange(inp.value.length,inp.value.length)};qb.appendChild(b)});
   // 框选 (Q6): drag a rectangle on the picture; it rides along with the next note as ctx.box (0-1 of the frame)
-  const BOX=(function(){const btn=document.getElementById('cbBox');let pend=null,hideT=0;
+  const BOX=(function(){const btn=document.getElementById('cbBox');let pend=null,hideT=0,cancel=null;
     const vid=()=>{try{return window.chatVideo&&window.chatVideo()}catch(e){return null}};
     btn.classList.toggle('has',!!window.chatVideo);
     function frame(v){const P=v.parentElement.getBoundingClientRect(),R=v.getBoundingClientRect(),vw=v.videoWidth||16,vh=v.videoHeight||9,
@@ -601,22 +601,24 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
     function el(v){let e=v.parentElement.querySelector(':scope>.cbBoxEl');if(!e){e=document.createElement('div');e.className='cbBoxEl';v.parentElement.appendChild(e)}return e}
     function draw(v,b){const f=frame(v),e=el(v);Object.assign(e.style,{left:f.x+b[0]*f.w+'px',top:f.y+b[1]*f.h+'px',width:b[2]*f.w+'px',height:b[3]*f.h+'px',display:'block'})}
     function hide(){document.querySelectorAll('.cbBoxEl').forEach(e=>e.style.display='none')}
-    function mark(){btn.classList.toggle('on',!!pend);btn.textContent=pend?'已框选 ✕':'框选'}
+    function mark(){btn.classList.toggle('on',!!pend||!!cancel);btn.textContent=pend?'已框选 ✕':cancel?'取消框选':'框选'}
+    // one veil at a time: a second click while drawing cancels (each click used to stack another veil, 12/06 「越来越黑」)
     function start(){const v=vid();if(!v||!v.videoWidth){flash('没有画面可以框');return}
+      document.querySelectorAll('.cbBoxDraw').forEach(e=>e.remove());
       v.pause();hide();const f=frame(v),ov=document.createElement('div');ov.className='cbBoxDraw';
       Object.assign(ov.style,{left:f.x+'px',top:f.y+'px',width:f.w+'px',height:f.h+'px'});v.parentElement.appendChild(ov);flash('在画面上拖一个框');
       let p0=null;const at=e=>{const r=ov.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
       const rect=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];
       const esc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();done(null)}};
-      const done=b=>{ov.remove();document.removeEventListener('keydown',esc,true);
+      const done=b=>{ov.remove();cancel=null;document.removeEventListener('keydown',esc,true);
         if(b&&b[2]>0.01&&b[3]>0.01){pend=b.map(x=>Math.round(x*10000)/10000);draw(v,pend);inp.focus();flash('框好了 · 写评论发出去')}else{pend=null;hide()}mark()};
-      document.addEventListener('keydown',esc,true);
+      cancel=()=>done(null);mark();document.addEventListener('keydown',esc,true);
       ['click','dblclick','mousedown'].forEach(ev=>ov.addEventListener(ev,e=>e.stopPropagation()));
       ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();p0=at(e);ov.setPointerCapture(e.pointerId)});
       ov.addEventListener('pointermove',e=>{if(p0)draw(v,rect(p0,at(e)))});
       ov.addEventListener('pointerup',e=>{if(p0)done(rect(p0,at(e)))})}
     btn.addEventListener('mousedown',e=>e.preventDefault());
-    btn.onclick=e=>{e.stopPropagation();if(pend){pend=null;hide();mark()}else start()};
+    btn.onclick=e=>{e.stopPropagation();if(cancel)cancel();else if(pend){pend=null;hide();mark()}else start()};
     return {take:()=>pend,clear(){pend=null;hide();mark()},
       show(b,ms){const v=vid();if(!v)return;const go=()=>{draw(v,b);clearTimeout(hideT);hideT=setTimeout(()=>{if(!pend)hide()},ms||5000)};
         v.videoWidth?go():v.addEventListener('loadedmetadata',go,{once:true})}}})();

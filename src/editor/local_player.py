@@ -655,19 +655,20 @@ window.BOX=null;const BOX=window.BOX=(function(){let pend=null,ov=null,hideT=0,s
   function el(){let e=pv.querySelector(':scope>.bx');if(!e){e=document.createElement('div');e.className='bx';pv.appendChild(e)}return e}
   function draw(b){shown=b;const f=frame(),e=el();Object.assign(e.style,{left:f.x+b[0]*f.w+'px',top:f.y+b[1]*f.h+'px',width:b[2]*f.w+'px',height:b[3]*f.h+'px',display:'block'})}
   function hide(){shown=null;const e=pv.querySelector('.bx');if(e)e.style.display='none'}
-  function mark(){$('bBox').classList.toggle('on',!!pend);$('bBox').textContent=pend?'已框选 ✕':'框选'}
+  function mark(){$('bBox').classList.toggle('on',!!pend||!!ov);$('bBox').textContent=pend?'已框选 ✕':ov?'取消框选':'框选'}
   function stop(b){if(ov){ov.remove();ov=null}document.removeEventListener('keydown',esc,true);
     if(b&&b[2]>0.01&&b[3]>0.01){pend=b.map(x=>Math.round(x*10000)/10000);draw(pend);$('rin').focus();toast('框好了 · 写批注')}else{pend=null;hide()}mark()}
   const esc=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();stop(null)}};
   function start(){if(!v.videoWidth){toast('没有画面可以框');return}grab();hide();const f=frame();ov=document.createElement('div');ov.className='bxdraw';
-    Object.assign(ov.style,{left:f.x+'px',top:f.y+'px',width:f.w+'px',height:f.h+'px'});pv.appendChild(ov);toast('在画面上拖一个框');
+    Object.assign(ov.style,{left:f.x+'px',top:f.y+'px',width:f.w+'px',height:f.h+'px'});pv.appendChild(ov);mark();toast('在画面上拖一个框');
     let p0=null;const at=e=>{const r=ov.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
     const rect=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];
     document.addEventListener('keydown',esc,true);['click','dblclick','mousedown'].forEach(n=>ov.addEventListener(n,e=>e.stopPropagation()));
     ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();p0=at(e);ov.setPointerCapture(e.pointerId)});
     ov.addEventListener('pointermove',e=>{if(p0)draw(rect(p0,at(e)))});
     ov.addEventListener('pointerup',e=>{if(p0)stop(rect(p0,at(e)))})}
-  $('bBox').onclick=e=>{e.stopPropagation();if(pend){pend=null;hide();mark()}else start()};
+  // one veil at a time: a second click while drawing cancels (each click used to stack another veil, 12/06 「越来越黑」)
+  $('bBox').onclick=e=>{e.stopPropagation();if(ov)stop(null);else if(pend){pend=null;hide();mark()}else start()};
   v.addEventListener('play',()=>{if(!pend)hide()});
   return {take:()=>pend,drawing:()=>!!ov,clear(){pend=null;hide();mark()},
     show(b){const go=()=>{draw(b);clearTimeout(hideT);hideT=setTimeout(()=>{if(!pend&&v.paused===false)hide()},6000)};v.videoWidth?go():v.addEventListener('loadedmetadata',go,{once:true})},
