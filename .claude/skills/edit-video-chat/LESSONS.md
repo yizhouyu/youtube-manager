@@ -851,3 +851,11 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   - Things he and the guide name on camera but couldn't identify (a dish, a plant, a label) are worth researching and naming on screen, even when the answer comes later as a re-hook.
   - Every episode ends with a next-episode teaser: one line plus a few real shots of the next episode, not only a text card.
   - Quick flash montages cut on the music's beat are welcome (e.g. a 1-s-per-shot market recap on a 120-bpm track's downbeats).
+
+- **Fourth round of his raw-review taste (2026-12-06, a border + ruins episode):**
+  - Two takes of one fact are not "first = mistake, second = correction". He kept 「鸡肉、猪肉和虾肉」 and called the later 「…牛肉…」 take his slip. When two takes disagree, keep the one the trip notes or the frame support, and flag the other in HANDOFF instead of guessing which is the fix.
+  - When he marks a clip that contains one of his on-camera instructions to the editor (「我们可以在网上找一个…的图片」) as 「这个clip可以留着」, keep the instruction line too and fulfil it right there: the photo appears on screen as he asks for it.
+  - A box he draws on a raw frame is a place to look: push in (zoom ~1.7–1.9×) on that spot over the seconds around his timestamp and hold, instead of a note that says the animal can't be seen.
+  - Outside photos or clips about a place we couldn't film stay near 10 s; the rest of the explanation goes over our own footage or is dropped.
+  - When he says a guide's talk can be replaced (「画面留着，讲解换你的」), keep the guide's whole shot, mute it, and narrate what the guide or the board covers (e.g. the periods read off his timeline board).
+  - A word he supplies in review for a garbled line (「这里是占星的」) is the caption for that line; keep the shot's picture even where another line in it stays unclear (mute only that stretch).
