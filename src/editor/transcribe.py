@@ -90,6 +90,11 @@ def main():
         t2s = OpenCC("t2s").convert
         model = load_model(MODEL)
         model = model[0] if isinstance(model, tuple) else model
+        if not getattr(model, "_resolved_model_path", None):
+            # a pre-loaded model without its path makes transcribe() fall back to the default 0.6B repo for the
+            # tokenizer (2026-12-06: that repo was deleted from the HF cache and transcription broke offline)
+            from mlx_qwen3_asr.load_models import _resolve_path
+            model._resolved_model_path = str(_resolve_path(MODEL))
 
         src = os.path.join(E.project_dir(a.project), "01 - Unedited")
         out = os.path.join(E.edit_dir(a.project), "scan", "srt")
