@@ -872,7 +872,7 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   - While a guide explains, add short notes that state the point in plain words (where to cut, what the ingredient is, which label says what); he wants more of these, not fewer.
   - Things he and the guide name on camera but couldn't identify (a dish, a plant, a label) are worth researching and naming on screen, even when the answer comes later as a re-hook.
   - Every episode ends with a next-episode teaser: one line plus a few real shots of the next episode, not only a text card.
-  - Quick flash montages cut on the music's beat are welcome (e.g. a 1-s-per-shot market recap on a 120-bpm track's downbeats).
+  - Quick flash montages cut on the music's beat are welcome, but only with shots that appear nowhere else in the film, and placed where they lead into a place (an opener or a section start), never as a recap after it (creator, 133 cut review 2026-12-07: he cut the 1-s market recap because it repeated shots already shown and came after the market).
 
 - **Fourth round of his raw-review taste (2026-12-06, a border + ruins episode):**
   - Two takes of one fact are not "first = mistake, second = correction". He kept 「鸡肉、猪肉和虾肉」 and called the later 「…牛肉…」 take his slip. When two takes disagree, keep the one the trip notes or the frame support, and flag the other in HANDOFF instead of guessing which is the fix.
