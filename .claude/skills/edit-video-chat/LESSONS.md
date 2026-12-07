@@ -613,6 +613,13 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
   pad mode adds blurred bands that read as a frame; build the 16:10 version from the same source frame with a taller
   window and re-place the text. Also keep the title stroke thin (~4–5 % of the font size): 7.5 % read as a sticker.
 
+- **Disk: drop the render caches as soon as the final is checked, not after the upload (creator, 2026-12-07).** On
+  12/06 two `/tmp/yt-editor/<project>/seg_3840` caches (~30 GB each) left the disk at 3–6 GB and killed 133's final
+  render. `render --final` now deletes that episode's `seg_3840` / `seg_1920` itself once the master's length matches the
+  plan (`--keep-cache` keeps them for a re-render); a later `--preview` drops a `seg_3840` older than the master.
+  `scripts/render_lock.sh` waits (re-checks every minute, logs why) until 60 GB are free for a `--final`, 20 GB for any
+  other render; `scripts/status.py` shows 磁盘可用 on its first line, red under 40 GB.
+
 ## Sources behind the retention rules (research 2026-09-28)
 
 YouTube Help — audience retention / intro metric: https://support.google.com/youtube/answer/9314415 ·

@@ -17,6 +17,7 @@ Also writes captions.srt (timeline-mapped) for YouTube CC.
 Progress goes to edit/render_status.json for the review page.
 """
 import argparse
+import glob
 import hashlib
 import json
 import math
@@ -1665,6 +1666,71 @@ def _loudnorm(wav, target="I=-14:TP=-1.5:LRA=11"):
         return f"loudnorm={target}"
 
 
+# ---- segment caches ------------------------------------------------------------------------------
+# /tmp/yt-editor/<project>/seg_3840 is ~30 GB per episode (4K, 100 Mb/s segments) and seg_1920 several GB; on
+# 12/06 two of them filled the disk to 3 GB and killed 133's final render. Once the final master is written and its
+# length checked, they are only worth something for a re-render of the same cut, so they go right away (creator
+# 12/07: 终版核对后立即删缓存，不要等上传完). --keep-cache keeps them.
+SEG_ROOT = "/tmp/yt-editor"
+
+
+def _final_running(project):
+    """True while a --final render of this project holds a heavy-job slot (scripts/render_lock.sh)."""
+    name = os.path.basename(E.project_dir(project))
+    for d in glob.glob("/tmp/yt-heavy-job.lock*"):
+        try:
+            cmd = open(os.path.join(d, "cmd"), encoding="utf-8").read()
+        except OSError:
+            continue
+        if "--final" in cmd and name in cmd:
+            return True
+    return False
+
+
+def _drop_cache(project, sizes, why):
+    base = os.path.join(SEG_ROOT, os.path.basename(E.project_dir(project)))
+    for w in sizes:
+        d = os.path.join(base, f"seg_{w}")
+        if os.path.isdir(d):
+            gb = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs) / 1e9
+            shutil.rmtree(d, ignore_errors=True)
+            print(f"[render] cache {d} deleted ({gb:.1f} GB): {why}", flush=True)
+
+
+def cleanup_after(project, mode, out, keep=False):
+    """After a successful render: --final with a checked length drops seg_3840 + seg_1920; a preview drops a seg_3840
+    that is older than the final master (left over from an earlier --final)."""
+    if keep or mode == "package":
+        return
+    base = os.path.join(SEG_ROOT, os.path.basename(E.project_dir(project)))
+    if mode == "final":
+        try:
+            with open(os.path.join(E.edit_dir(project), "render_status.json"), encoding="utf-8") as f:
+                want = float(json.load(f).get("duration") or 0)
+        except (OSError, ValueError):
+            want = 0.0
+        try:
+            got = _media_dur(out)
+        except (OSError, ValueError):
+            got = 0.0
+        if not want or not got or abs(got - want) > max(1.0, want * 0.002):
+            print(f"[render] final length {got:.2f} s vs planned {want:.2f} s: caches kept for a re-render", flush=True)
+            return
+        print(f"[render] final length checked: {got:.2f} s (planned {want:.2f} s)", flush=True)
+        _drop_cache(project, (3840, 2160, 1920, 1080), "final written and checked")
+        return
+    if _final_running(project):
+        return
+    master = os.path.join(E.project_dir(project), "02 - Export", os.path.basename(E.project_dir(project)) + ".mov")
+    for w in (3840, 2160):   # 2160 = a vertical film's final
+        d = os.path.join(base, f"seg_{w}")
+        if not os.path.isdir(d) or not os.path.isfile(master):
+            continue
+        newest = max((os.path.getmtime(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs), default=0)
+        if newest <= os.path.getmtime(master):
+            _drop_cache(project, (w,), "older than the final master")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
@@ -1672,8 +1738,15 @@ def main():
     g.add_argument("--preview", action="store_const", dest="mode", const="preview")
     g.add_argument("--final", action="store_const", dest="mode", const="final")
     g.add_argument("--package", action="store_const", dest="mode", const="package")
+    ap.add_argument("--keep-cache", action="store_true",
+                    help="keep /tmp/yt-editor/<project>/seg_* after a successful render (default: drop them, see cleanup_after)")
     a = ap.parse_args()
-    out = render(a.project, a.mode or "preview")
+    mode = a.mode or "preview"
+    out = render(a.project, mode)
+    try:
+        cleanup_after(a.project, mode, out, keep=a.keep_cache)
+    except Exception as e:   # never fail a finished render over the cleanup
+        print(f"[render] cache cleanup skipped: {e}", flush=True)
     print(out)
 
 

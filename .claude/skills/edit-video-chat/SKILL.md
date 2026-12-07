@@ -41,7 +41,9 @@ column for every **未用** clip and every big left-out line: what it shows + wh
 rough-cutter already watched everything, so this is its job. The 105 review notes were mostly "keep this unused bit".
 and **keep `edit/preview.mp4`** so the creator can review right away (creator, 2026-09-29); delete
 `edit/previews/` and `/tmp/yt-editor/<project>`. Once the creator approves and the final render is
-done, delete the preview right away; don't wait for the upload. The EDL stays the source of truth. No final render, no upload. Projects parked in a batch folder (e.g.
+done, delete the preview right away; don't wait for the upload. `render --final` deletes the 4K/1080 segment caches
+(`/tmp/yt-editor/<project>/seg_3840`, `seg_1920`) by itself once the master's length checks out (`--keep-cache` keeps
+them); never start a `--final` by hand with less than 60 GB free (`scripts/render_lock.sh` waits for it). The EDL stays the source of truth. No final render, no upload. Projects parked in a batch folder (e.g.
 `~/Desktop/202512/`): **move the project folder up to `~/Desktop/` BEFORE starting it**, so its
 path never changes mid-edit (don't rely on path fallbacks). Each episode director's brief states
 the episode's promise, the formats (16:9, plus any 9:16 Shorts), the target length range, the style
@@ -493,7 +495,7 @@ Also look beyond the literal note: if he flags one missed show, check for others
 ```bash
 ./venv/bin/python -m src.editor.render "<project>" --preview   # 1080p → edit/preview.mp4
 ./venv/bin/python -m src.editor.review_server "<project>"       # http://127.0.0.1:8766
-./venv/bin/python -m src.editor.render "<project>" --final     # 4K → 02 - Export/<project>.mp4
+./venv/bin/python -m src.editor.render "<project>" --final     # 4K → 02 - Export/<project>.mov; drops seg caches after (--keep-cache)
 ./venv/bin/python -m src.editor.render "<project>" --package   # clean numbered clips + SRT for CapCut
 ```
 

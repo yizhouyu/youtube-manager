@@ -2,7 +2,7 @@
 """One-screen status board (≤ 25 lines, Chinese labels) — answers 「小弟在跑吗 / 进度？」 (retro 2026-11-08 #1).
 Read-only: ps, lsof, file reads, `orca automations list --json`. No network, no API, never prints secrets.
 Usage: venv/bin/python scripts/status.py   (plain python3 works too — stdlib only)
-Sections: 重活 (render/ffmpeg/whisper/upload/biliup/chain jobs, episode + elapsed) · 上传链 (last meaningful line of
+First line: time + 磁盘可用 (red under 40 GB) + render cache size. Sections: 重活 (render/ffmpeg/whisper/upload/biliup/chain jobs, episode + elapsed) · 上传链 (last meaningful line of
 chain*/run_* logs touched in 24 h; "progress N%" → 上传中 N%) · 渲染队列 (scripts/render_lock.sh lock + wait dir) ·
 审片服务器 (review ports 8700–8799 from scripts/review_open.sh) · STATE.md last 5 lines · Orca 自动化."""
 import datetime as dt, glob, json, os, re, subprocess, time
@@ -188,10 +188,25 @@ def orca():
     return rows or ["  没有自动化"]
 
 
+DISK_LOW_GB = 40   # below this the line turns red: a --final needs 60 GB, a preview 20 (scripts/render_lock.sh)
+
+
+def disk():
+    """磁盘可用 + render caches (/tmp/yt-editor); red (or ⚠ when not a terminal) under DISK_LOW_GB."""
+    import shutil, sys
+    free = shutil.disk_usage("/tmp").free / 1e9
+    cache = sh(["du", "-sk", "/tmp/yt-editor"]).split()
+    line = f"磁盘可用 {free:.0f} GB" + (f" · 渲染缓存 {int(cache[0]) / 1e6:.0f} GB" if cache and cache[0].isdigit() else "")
+    if free >= DISK_LOW_GB:
+        return line
+    line += f" — 低于 {DISK_LOW_GB} GB（终版要 60、预览要 20）"
+    return f"\033[31m{line}\033[0m" if sys.stdout.isatty() else "⚠ " + line
+
+
 def main():
     ps = procs()
     h = heavy(ps)
-    out = [f"状态 {dt.datetime.now():%m-%d %H:%M}",
+    out = [f"状态 {dt.datetime.now():%m-%d %H:%M} · {disk()}",
            f"【重活】{len(h)} 个" + ("" if h else " — 没有小弟在跑重活")] + h[:4]
     out += ["【上传链 · 24 小时内】"] + chain_logs()
     out += ["【渲染队列】", render_queue(ps), "【审片服务器】", review_ports()]

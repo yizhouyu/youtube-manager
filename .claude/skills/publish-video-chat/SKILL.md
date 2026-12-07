@@ -42,7 +42,7 @@ After each P-step, record it right away. Record it as `./venv/bin/python -m src.
 | P10 | Short(s), each with its own id. |
 | P11 | Studio: location, end screen and A/B. |
 | P12 | MANUAL_TODO section and the QUEUE row. |
-| P13 | Cleanup, right after the upload is verified: delete `edit/preview.mp4`, `edit/previews/` and `/tmp/yt-editor/<project>`. Keep the master and the EDL. |
+| P13 | Cleanup, right after the upload is verified: delete `edit/preview.mp4`, `edit/previews/` and `/tmp/yt-editor/<project>`. Keep the master and the EDL. The big 4K cache (`seg_3840`, ~30 GB) must not wait for the upload: `render --final` drops it as soon as the master's length is checked; if a master was made with `--keep-cache` or by an older render, delete `/tmp/yt-editor/<project>/seg_3840` and `seg_1920` right after checking the master (creator, 2026-12-07). |
 
 **Upload gates: match exact script names, never a generic pattern (2026-10-16).** A "link busy?" check using `grep upload_` matched Google Drive's crash-reporter arguments (`upload_folder`, `…pending_uploads`) and the director's own watcher (`upload_watch.py`), so 107's queue sat idle for 7 h. Match only `upload_long|upload_shorts|upload_bili|biliup`, exclude `crashpad|Google Drive`, and name watchers without "upload". Check a waiting gate's log within an hour of the previous upload finishing.
 
@@ -622,6 +622,9 @@ If the 合集 doesn't exist yet, the script creates it. A video can be in only o
 **Cadence update (creator, 2026-10-16):** from 108 on, **2 long videos a week: Monday and Thursday 09:00 ET** (108 → Mon 10/26, 109 → Thu 10/29, 110 → Mon 11/2, 111 → Thu 11/5, …), same instant on YouTube and Bilibili. Mind DST: 09:00 ET is 13:00 UTC until 11/1 and 14:00 UTC after. Shorts unchanged (queued one a day at 15:00 ET). **A Short never goes out before its long video** (creator, 2026-10-16): with 2 long videos a week but one Short a day, the Shorts queue catches up with the long videos (by about 115), so every upload_shorts.py floors its slots at the long video's own date (`FLOOR = max(FLOOR, long_at date)`; 15:00 ET is after the 09:00 premiere). When the queue is empty, the two Shorts go out on the long video's day and the next day.
 
 ## Step 7.9 — Clean up review renders
+The 4K segment cache goes first, right after the master is checked, never after the upload (creator, 2026-12-07; on
+12/06 two leftover ~30 GB caches filled the disk and killed a final render): `render --final` deletes
+`/tmp/yt-editor/<project>/seg_3840` and `seg_1920` itself once the length matches; otherwise delete them by hand then.
 Once both uploads are verified, delete this episode's review renders:
 - `02 - Export/edit/preview.mp4`
 - `02 - Export/edit/previews/`
