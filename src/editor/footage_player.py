@@ -390,13 +390,16 @@ main{display:flex;flex-direction:column;padding:16px;min-width:0;min-height:0}
 .stage .msg:not(:empty)~.bigplay{display:none}   /* loading / no footage: the message, not a play button over it */
 .stage:not(.idle) .cap{bottom:calc(72px + 3%)}
 /* YouTube-style controls on the picture, the same look as the 成片 page (review_server.py #pvui): progress bar on top,
-   then play + time + 在成片里 + clip line | speeds, volume, fullscreen, over a soft gradient that lets clicks through
+   then play + time + 在成片里 + clip line | speeds, volume, fullscreen, on a clear layer (no gradient) that lets clicks through
    to the picture. Shown on mouse movement and while paused; after 2.5 s of stillness while playing they fade and (in
    fullscreen) the cursor hides too — see fpPoke / tick. That fade is opt-in (?autohide): by default the bar stays up,
    because its green 在成片里 segments are what 素材 review reads (creator 2026-11-15).
    z-index 5: under the 框选 veil/box (chat.py, 6–7) so a box can be drawn right down to the bottom edge. */
 #ui{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:36px 12px 2px;display:none;color:#fff;pointer-events:none;
-  background:linear-gradient(transparent,rgba(0,0,0,.22) 35%,rgba(0,0,0,.62));transition:opacity .25s}
+  transition:opacity .25s}   /* no gradient under the controls: the picture keeps its brightness (creator 12/07) */
+#strip .tr{box-shadow:0 0 0 .5px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.35)}
+#ui button:not(.on){text-shadow:0 0 3px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.8)}
+#ui .gtime{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.8)}
 #ui>*{pointer-events:auto}
 .stage.has #ui{display:block}
 .stage.idle #ui{opacity:0}

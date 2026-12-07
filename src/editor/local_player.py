@@ -398,7 +398,10 @@ html.notes .page{grid-template-columns:minmax(0,1fr) clamp(320px,27vw,420px)}
 /* YouTube-style controls on the picture (same look as the 成片 player in review_server.py): progress bar, then
    play + time | speeds, volume, fullscreen. Always shown in the window; in fullscreen they fade after 2.5 s of stillness. */
 #ui{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:36px 12px 2px;color:#fff;pointer-events:none;
-  background:linear-gradient(transparent,rgba(0,0,0,.22) 35%,rgba(0,0,0,.62));transition:opacity .25s}
+  transition:opacity .25s}   /* no gradient under the controls: the picture keeps its brightness (creator 12/07) */
+#bar .tr{box-shadow:0 0 0 .5px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.35)}
+#ui button:not(.on){text-shadow:0 0 3px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.8)}
+#ui #time{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.8)}
 #ui>*{pointer-events:auto}
 html.fs.idle #ui{opacity:0}
 html.fs.idle #ui>*{pointer-events:none}

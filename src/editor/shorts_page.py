@@ -18,6 +18,7 @@ from . import edl as E
 from . import chat as CHAT
 from . import theme as THEME
 from . import appbridge as AB
+from . import miniplayer as MP
 
 
 def shorts_dir(project):
@@ -132,12 +133,13 @@ function vid(name){return document.querySelector('.card[data-n="'+CSS.escape(nam
   $('hmeta').innerHTML=`<b>${shorts.length}</b> 条`;
   if(!shorts.length){$('list').innerHTML='<div class="empty">这一期还没有 Shorts（02 - Export/shorts 里没有 mp4）</div>';return}
   $('list').innerHTML=`<div class="rates">倍速 ${RATES.map(r=>`<button type="button" data-r="${r}">${r}×</button>`).join('')}</div>`+shorts.map(s=>`<div class="card" data-n="${esc(s.name)}">
-    <div class="vw"><video controls playsinline preload="metadata" src="/shorts/video/${encodeURIComponent(s.name)}"></video></div>
+    <div class="vw"><video playsinline preload="metadata" src="/shorts/video/${encodeURIComponent(s.name)}"></video></div>
     <div class="nm"><b>${esc(s.name)}</b></div>
     ${s.hook?`<div class="hook">${esc(s.hook)}</div>`:''}${s.sub?`<div class="sub">${esc(s.sub)}</div>`:''}
     <div class="cov">${s.cover?`<img src="/shorts/cover/${encodeURIComponent(s.name)}" alt="">封面`:'还没有封面'}</div></div>`).join('');
   document.querySelectorAll('.rates button').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>setRate(+b.dataset.r,true)});
   setRate(RATE,false);
+  document.querySelectorAll('.card video').forEach(v=>mp(v));   // our controls: the browser's own dim the picture on hover
   document.querySelectorAll('.card video').forEach(v=>{
     v.addEventListener('loadedmetadata',()=>{v.defaultPlaybackRate=RATE;v.playbackRate=RATE});
     v.addEventListener('play',()=>{document.querySelectorAll('.card video').forEach(o=>{if(o!==v)o.pause()});setAct(v)});
@@ -161,4 +163,4 @@ window.chatSeek=async m=>{const c=m.ctx||{};const v=c.short&&vid(c.short);if(!v)
 window.appHooks={kind:'shorts',video:()=>act,rate:()=>RATE,setRate:r=>{if(act)act.playbackRate=r},here:()=>({}),seek:()=>{}};   // J/L shuttle: temporary, ends back at RATE
 </script></body></html>
 """
-PAGE = AB.inject(CHAT.inject(PAGE.replace("__THEME_CSS__", THEME.CSS), "shorts"))
+PAGE = MP.inject(AB.inject(CHAT.inject(PAGE.replace("__THEME_CSS__", THEME.CSS), "shorts")))

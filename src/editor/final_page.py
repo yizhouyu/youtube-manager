@@ -21,6 +21,7 @@ from . import edl as E
 from . import chat as CHAT
 from . import theme as THEME
 from . import appbridge as AB
+from . import miniplayer as MP
 
 EXT = (".mov", ".mp4", ".m4v")
 _DUR = {}   # (path, size, mtime) -> seconds
@@ -147,9 +148,9 @@ function info(f){return `<span class="fn" title="02 - Export/${esc(f.name)}">${e
   +(files.length>1?`<select id="pick" title="02 - Export 里的其他版本">${files.map(x=>`<option value="${esc(x.name)}"${x.name===f.name?' selected':''}>${esc(x.name)} · ${when(x.mtime)}</option>`).join('')}</select>`:'')
   +'<span class="sp" style="flex:1"></span><span class="rates">'+[1,1.25,1.5,2].map(r=>`<button type="button" data-r="${r}"${r===RATE?' class="on"':''}>${r}×</button>`).join('')+'</span>'}
 function show(f,t){sel=f.name;
-  $('main').innerHTML=`<div class="vw"><video controls playsinline preload="auto" src="/final/video/${encodeURIComponent(f.name)}"></video></div><div class="info">${info(f)}</div>`;
+  $('main').innerHTML=`<div class="vw"><video playsinline preload="auto" src="/final/video/${encodeURIComponent(f.name)}"></video></div><div class="info">${info(f)}</div>`;
   $('hmeta').innerHTML=`<b>${fmt(f.dur)}</b> · ${gb(f.size)}`;
-  const v=vid();v.playbackRate=RATE;
+  const v=vid();v.playbackRate=RATE;mp(v);   // our controls: the browser's own dim the picture on hover (creator 12/07)
   v.addEventListener('loadedmetadata',()=>{if(v.videoHeight>v.videoWidth)v.parentElement.classList.add('tall');v.currentTime=t||0.01},{once:true});   // WebKit paints no frame until a seek
   v.addEventListener('error',()=>{const e=document.createElement('div');e.className='empty';
     e.innerHTML='<b>这个文件在这里播不了</b>可以在访达里用 QuickTime 打开：02 - Export/'+esc(f.name);v.parentElement.replaceWith(e)});
@@ -187,4 +188,4 @@ window.appHooks={kind:'final',video:()=>vid(),rate:()=>RATE,setRate:r=>setRate(r
   seek:d=>{const v=vid();if(v&&d.t!=null)v.currentTime=Math.max(0,+d.t)}};
 </script></body></html>
 """
-PAGE = AB.inject(CHAT.inject(PAGE.replace("__THEME_CSS__", THEME.CSS), "final"))
+PAGE = MP.inject(AB.inject(CHAT.inject(PAGE.replace("__THEME_CSS__", THEME.CSS), "final")))

@@ -475,11 +475,14 @@ body.dirty #bSave kbd{color:var(--accent);border-color:var(--accent-line)}
 .bigplay.hide{opacity:0;transform:scale(1.25)}
 /* YouTube-style controls on the picture, in the browser and in the app alike (no native bar: its fullscreen would
    take the bare <video> and leave the chat behind). Progress bar on top, then play + time | speed, volume, fullscreen,
-   over a soft gradient. Shown on mouse movement and while paused; after 2.5 s of stillness while playing they fade
+   on a clear layer (no gradient, 12/07). Shown on mouse movement and while paused; after 2.5 s of stillness while playing they fade
    and (fullscreen) the cursor hides too — pvUi below. The gradient itself lets clicks through to the picture.
    z-index 5: under the 框选 veil/box (chat.py, 6–7) so a box can be drawn right down to the bottom edge. */
 #pvui{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:36px 12px 2px;display:none;color:#fff;pointer-events:none;
-  background:linear-gradient(transparent,rgba(0,0,0,.22) 35%,rgba(0,0,0,.62));transition:opacity .25s}
+  transition:opacity .25s}   /* no gradient under the controls: the picture keeps its brightness (creator 12/07) */
+#qstrip .tr{box-shadow:0 0 0 .5px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.35)}
+#pvui button:not(.on){text-shadow:0 0 3px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.8)}
+#pvui #pcTime{color:#fff;text-shadow:0 0 3px rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.8)}
 #pvui>*{pointer-events:auto}
 #pv.has #pvui{display:block}
 #pv.idle #pvui{opacity:0}
