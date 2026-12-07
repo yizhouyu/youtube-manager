@@ -350,12 +350,14 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
   border-bottom:1px solid var(--line)}
 #cb.min #cbHead{border-bottom-color:transparent}
 #cbHead .ic{width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
-#cbHead b{font-weight:600;font-size:14px}
+#cbHead b{font-weight:600;font-size:14px;white-space:nowrap;flex:none}
 #cbDot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:none;margin-left:-2px}
 #cbHead .sp{flex:1}
 #cbStat{display:none;align-items:center;gap:5px;font-size:12px;font-weight:400;color:var(--text-3);padding:1px 8px 1px 7px;border-radius:999px;
   background:var(--surface-3);white-space:nowrap}
 #cbStat.known{display:inline-flex}
+#cbStat{min-width:0;overflow:hidden;white-space:nowrap}   /* narrow rails (终版, 筛选 beside it): the pill shrinks, the title never wraps */
+#cbStat>span{overflow:hidden;text-overflow:ellipsis}
 #cbStat i{width:6px;height:6px;border-radius:50%;background:var(--faint);flex:none}
 #cbStat.on{background:var(--ok-soft);color:var(--ok)}
 #cbStat.on i{background:var(--used);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
@@ -367,6 +369,13 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
 #cbBody{display:flex;flex-direction:column;flex:1;min-height:0}
 #cbList{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 4px;background:var(--surface-2)}
 #cbEmpty{color:var(--text-3);font-size:12px;text-align:center;padding:18px 8px}
+/* 筛选 (creator 12/06: 原片 / 成片 notes mixed in one thread): display only, chat.jsonl untouched */
+#cbFilt{height:24px;max-width:118px;flex:none;border:1px solid var(--line-2);border-radius:7px;color:var(--text-2);font-size:12px;
+  padding:0 20px 0 8px;cursor:pointer;-webkit-appearance:none;appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 16 16' fill='none' stroke='%238a8f98' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 6px center}
+#cbFilt.on{color:var(--accent);border-color:var(--accent-line);background-color:var(--accent-soft)}
+#cb.min #cbFilt{display:none}
+.cbm.fhide{display:none}
+#cbFEmpty{color:var(--text-3);font-size:12px;text-align:center;padding:18px 8px}
 .cbm{display:flex;flex-direction:column;margin:0 0 10px;max-width:90%;position:relative}
 .cbm .react{align-self:flex-end;margin-top:-8px;margin-right:6px;font-size:13px;line-height:1;padding:3px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1)}
 .cbm .bub{padding:7px 11px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
@@ -481,6 +490,7 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
  <div id="cbHead" title="收起 / 展开">
   <span class="ic"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg></span>
   <b>和 Agent 聊</b><span id="cbDot"></span><span id="cbStat"><i></i><span></span></span><span class="sp"></span>
+  <select id="cbFilt" tabindex="-1" title="只看某一页上写的意见（只影响显示）" aria-label="筛选意见"></select>
   <button id="cbHide" type="button" tabindex="-1" title="隐藏右边栏（⌥⌘S）" aria-label="隐藏右边栏"><svg width="15" height="13" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x=".75" y=".75" width="16.5" height="12.5" rx="2.6"/><path d="M11.8 1v12"/></svg></button>
   <button id="cbTog" type="button" tabindex="-1" aria-label="收起/展开"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg></button>
  </div>
@@ -518,10 +528,42 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
     try{localStorage.setItem('cb_min',box.classList.contains('min')?'1':'0')}catch(e){}};
   const where0=c=>!c?'':c.short?`Short ${c.short} @ ${(+c.short_t||0).toFixed(1)}s`:c.final_t!=null?`终版 ${Math.floor(c.final_t/60)}:${(c.final_t%60).toFixed(1).padStart(4,'0')}`:c.clip?`原片 ${c.clip} @ ${(+c.clip_t||0).toFixed(1)}s`:(c.cut_t!=null?`成片 ${Math.floor(c.cut_t/60)}:${(c.cut_t%60).toFixed(1).padStart(4,'0')}`:'');
   const where=c=>{const w=where0(c);return w&&c.box?w+' ▭':w};
+  // 筛选: 全部 / 原片 / 成片 / 终版 (+ Shorts when there are any) by each note's ctx.page; an agent reply goes with
+  // the note it answers (the last note before it). Display only. The choice is kept by the app shell (every page
+  // has its own port, so localStorage alone would forget it per tab / episode); a plain browser keeps it locally.
+  const FILT=(function(){const sel=document.getElementById('cbFilt'),inApp=window.top!==window;
+    const NAMES={raw:'原片',cut:'成片',final:'终版',shorts:'Shorts'};let f='all',lastCat='';
+    try{f=localStorage.getItem('cb_filter')||'all'}catch(e){}
+    function cat(m){const c=m.ctx||{};let k=c.page;
+      if(!NAMES[k])k=c.short?'shorts':c.final_t!=null?'final':c.clip?'raw':c.cut_t!=null?'cut':'';
+      if(m.role==='creator'){if(k)lastCat=k;return k||'all'}
+      return k||lastCat||'all'}
+    function place(d){d.classList.toggle('fhide',f!=='all'&&d.dataset.cat!=='all'&&d.dataset.cat!==f)}
+    function refresh(){const n={raw:0,cut:0,final:0,shorts:0};let all=0;
+      list.querySelectorAll('.cbm[data-note]').forEach(d=>{all++;if(n[d.dataset.cat]!=null)n[d.dataset.cat]++});
+      const keys=['raw','cut','final'].concat(n.shorts||f==='shorts'?['shorts']:[]);
+      sel.innerHTML=`<option value="all">全部 ${all}</option>`+keys.map(k=>`<option value="${k}">${NAMES[k]} ${n[k]}</option>`).join('');
+      sel.value=f;sel.classList.toggle('on',f!=='all');
+      list.querySelectorAll('.cbm').forEach(place);
+      let e=document.getElementById('cbFEmpty');const any=list.querySelector('.cbm:not(.fhide)');
+      if(f!=='all'&&!any&&all){if(!e){e=document.createElement('div');e.id='cbFEmpty';list.appendChild(e)}
+        e.textContent=`没有在「${NAMES[f]}」上写的意见。右上角选「全部」看所有。`}else if(e)e.remove()}
+    function set(v,tell){if(v!=='all'&&!NAMES[v])v='all';if(v===f&&!tell){return}f=v;
+      try{localStorage.setItem('cb_filter',v)}catch(e){}
+      if(tell&&inApp)parent.postMessage({shenpian:'chatFilter',v},'*');
+      refresh();list.scrollTop=list.scrollHeight}
+    ['click','mousedown','dblclick'].forEach(ev=>sel.addEventListener(ev,e=>e.stopPropagation()));   // the header click folds the box
+    sel.addEventListener('keydown',e=>e.stopPropagation());
+    sel.onchange=()=>{set(sel.value,true);sel.blur()};
+    window.addEventListener('message',e=>{const d=e.data;if(d&&d.shenpian==='chatFilter'&&e.source===parent)set(d.v,false)});
+    if(inApp)parent.postMessage({shenpian:'chatFilterGet'},'*');
+    refresh();
+    return {cat,place,refresh,set}})();
   function add(m){const e=document.getElementById('cbEmpty');if(e)e.remove();
     if(m.react_to){const t=list.querySelector('[data-mid="'+m.react_to+'"]');
       if(t){let r=t.querySelector('.react');if(!r){r=document.createElement('span');r.className='react';t.appendChild(r)}r.textContent=m.text}return}
     const d=document.createElement('div');d.className='cbm '+m.role;d.dataset.mid=m.id;
+    d.dataset.cat=FILT.cat(m);if(m.role==='creator')d.dataset.note='1';FILT.place(d);
     const w=document.createElement('span');w.className='w';
     const fromAgent=m.role==='claude'||m.role==='codex'||m.role==='agent';
     const sender=({claude:'Claude Code',codex:'Codex',agent:'Agent'})[m.role]||'我';
@@ -545,7 +587,7 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
   // pending 评论: 编辑 / 删除 until handed over (the agent never saw them)
   async function editReq(id,body){try{const r=await fetch('/api/chat/edit',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify(Object.assign({id},body))});return (await r.json()).ok}catch(e){return false}}
-  function dropMsg(id){pend.delete(id);const d=list.querySelector('.cbm.creator[data-mid="'+id+'"]');if(d)d.remove();count()}
+  function dropMsg(id){pend.delete(id);const d=list.querySelector('.cbm.creator[data-mid="'+id+'"]');if(d)d.remove();count();FILT.refresh()}
   function addActs(d,m){const w=d.querySelector('.w'),eb=document.createElement('button'),db=document.createElement('button');
     eb.className='act';eb.textContent='编辑';db.className='act';db.textContent='删除';eb.type=db.type='button';
     eb.onclick=e=>{e.stopPropagation();if(d.querySelector('.edbox'))return;const b=d.querySelector('.bub');
@@ -568,7 +610,7 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
   function count(){const n=pend.size;sendBtn.classList.toggle('has',n>0);sendBtn.querySelector('.n').textContent=n;
     sendBtn.title=n?`连同 ${n} 条待交的评论一起交给 Agent（回车）`:`交给 Agent（回车）`}
   async function poll(){try{const r=await fetch('/api/chat?after='+last);const ms=await r.json();
-    ms.forEach(m=>{if(m.id>last){add(m);last=m.id}});count();loaded=true}catch(e){}}
+    const n0=last;ms.forEach(m=>{if(m.id>last){add(m);last=m.id}});if(last!==n0||!loaded)FILT.refresh();count();loaded=true}catch(e){}}
   // is the agent listening? (a `chat watch` heartbeat younger than 8 s)
   const st=document.getElementById('cbStat'), hint=document.getElementById('cbHint'),
         OFF='Agent 没在听 · 消息会保留，开了以后会看';

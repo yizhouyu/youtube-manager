@@ -121,6 +121,13 @@ the md are not read back.
 | Shorts ⌘5 | new page: each `02 - Export/shorts/*.mp4` with its cover and hook/label from `edit/shorts/<name>.json`; same chat (notes carry `ctx.short`) |
 | 标题 ⌘6 | newest `thumbnail/**/feed_sim*.html`, plus title candidates from `publish_prep/metadata_final.txt` (or `draft_metadata.md`) |
 
+## Chat filter
+
+The 「和 Agent 聊」 header has a 筛选 menu: 全部 / 原片 / 成片 / 终版 (+ Shorts when there are any), each with its note count,
+by each note's `ctx.page` (older notes without it: by `clip` / `cut_t` / `final_t` / `short`); an agent reply goes with the
+note before it. Display only, `chat.jsonl` is untouched. The pages sit on per-episode ports, so the shell keeps the
+choice (`shenpian.chatFilter`, postMessage `chatFilter` / `chatFilterGet`) and every tab and episode opens with it.
+
 ## Toolbar
 
 Episode number + name, the open page's meta (e.g. 成片 9:35 · 80 段), the tabs, then the page's own header buttons
