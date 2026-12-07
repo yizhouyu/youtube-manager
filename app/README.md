@@ -118,7 +118,7 @@ the md are not read back.
 | 素材 ⌘2 | the raw-footage page (footage_player) |
 | 成片 ⌘3 | the cut review page (review_server); a note says so when there is no `edl.json` |
 | 终版 ⌘4 | `final_page.py` on the footage server: the `render --final` master (`02 - Export/<project>.mov`; any other .mov/.mp4 there counts too, newest first, with a version picker), with name / duration / size / render time. Streamed with Range (206), never read into memory or transcoded, so 7–14 GB masters scrub fine. No master yet → 「还没有最终成片」 (with render progress while `--final` runs). Same chat; notes carry `ctx = {final, final_t, page: "final"}` and read `[终版 m:ss.s]` for agents |
-| Shorts ⌘5 | new page: each `02 - Export/shorts/*.mp4` with its cover and hook/label from `edit/shorts/<name>.json`; same chat (notes carry `ctx.short`) |
+| Shorts ⌘5 | new page: each `02 - Export/shorts/*.mp4` with its cover and hook/label from `edit/shorts/<name>.json`; same chat (notes carry `ctx.short`); 倍速 1× / 1.5× / 2× for all Shorts, remembered by the shell (`shenpian.pref.shortsRate`, postMessage `pref` / `prefGet`) |
 | 标题 ⌘6 | newest `thumbnail/**/feed_sim*.html`, plus title candidates from `publish_prep/metadata_final.txt` (or `draft_metadata.md`) |
 
 ## Chat filter

@@ -93,6 +93,9 @@ main{overflow:auto;padding:var(--sp-4);display:flex;gap:var(--sp-4);align-items:
 .cov{display:flex;gap:var(--sp-2);align-items:center;font-size:12px;color:var(--text-3)}
 .cov img{width:54px;aspect-ratio:9/16;object-fit:cover;border-radius:var(--r-xs);background:var(--surface-3);cursor:zoom-in}
 .empty{color:var(--text-3);padding:40px}
+.rates{flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-3)}
+.rates button{height:26px;padding:0 10px;font-size:12px}
+.rates button.on{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
 .rail{display:flex;flex-direction:column;padding:var(--sp-4) var(--sp-4) var(--sp-4) 0;min-height:0}
 #chatDock{flex:1;min-height:0;overflow:hidden}
 #chatDock #cb{border:0;border-radius:0}
@@ -112,18 +115,31 @@ main{overflow:auto;padding:var(--sp-4);display:flex;gap:var(--sp-4);align-items:
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let shorts=[], act=null;   // act = the Short he is watching (its <video>); notes are pinned to it
+// 倍速 1× / 1.5× / 2× for every Short (creator 12/07: 「Shorts 页也要能调倍速」), remembered: the app shell keeps it
+// (each episode's page has its own port), a plain browser keeps it locally
+const RATES=[1,1.5,2], inApp=window.top!==window;
+let RATE=1;try{RATE=+localStorage.getItem('shorts_rate')||1}catch(e){}if(!RATES.includes(RATE))RATE=1;
+function markRate(){document.querySelectorAll('.rates button').forEach(b=>b.classList.toggle('on',+b.dataset.r===RATE))}
+function setRate(r,tell){if(!RATES.includes(r))return;RATE=r;try{localStorage.setItem('shorts_rate',String(r))}catch(e){}
+  document.querySelectorAll('.card video').forEach(v=>{v.defaultPlaybackRate=r;v.playbackRate=r});markRate();
+  if(tell&&inApp)parent.postMessage({shenpian:'pref',k:'shortsRate',v:r},'*')}
+window.addEventListener('message',e=>{const d=e.data;if(d&&d.shenpian==='pref'&&d.k==='shortsRate'&&e.source===parent)setRate(+d.v,false)});
+if(inApp)parent.postMessage({shenpian:'prefGet',k:'shortsRate'},'*');
 function setAct(v){act=v;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.contains(v)))}
 function vid(name){return document.querySelector('.card[data-n="'+CSS.escape(name)+'"] video')}
 (async()=>{
   shorts=await (await fetch('/api/shorts')).json();
   $('hmeta').innerHTML=`<b>${shorts.length}</b> 条`;
   if(!shorts.length){$('list').innerHTML='<div class="empty">这一期还没有 Shorts（02 - Export/shorts 里没有 mp4）</div>';return}
-  $('list').innerHTML=shorts.map(s=>`<div class="card" data-n="${esc(s.name)}">
+  $('list').innerHTML=`<div class="rates">倍速 ${RATES.map(r=>`<button type="button" data-r="${r}">${r}×</button>`).join('')}</div>`+shorts.map(s=>`<div class="card" data-n="${esc(s.name)}">
     <div class="vw"><video controls playsinline preload="metadata" src="/shorts/video/${encodeURIComponent(s.name)}"></video></div>
     <div class="nm"><b>${esc(s.name)}</b></div>
     ${s.hook?`<div class="hook">${esc(s.hook)}</div>`:''}${s.sub?`<div class="sub">${esc(s.sub)}</div>`:''}
     <div class="cov">${s.cover?`<img src="/shorts/cover/${encodeURIComponent(s.name)}" alt="">封面`:'还没有封面'}</div></div>`).join('');
+  document.querySelectorAll('.rates button').forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>setRate(+b.dataset.r,true)});
+  setRate(RATE,false);
   document.querySelectorAll('.card video').forEach(v=>{
+    v.addEventListener('loadedmetadata',()=>{v.defaultPlaybackRate=RATE;v.playbackRate=RATE});
     v.addEventListener('play',()=>{document.querySelectorAll('.card video').forEach(o=>{if(o!==v)o.pause()});setAct(v)});
     v.addEventListener('pointerdown',()=>setAct(v))});
   document.querySelectorAll('.cov img').forEach(im=>im.onclick=()=>{$('big').innerHTML=`<img src="${im.src}">`;$('big').style.display='flex'});
@@ -142,7 +158,7 @@ window.chatCtx=()=>{const c=act&&act.closest('.card');return c?{short:c.dataset.
 window.chatVideo=()=>act;
 window.chatSeek=async m=>{const c=m.ctx||{};const v=c.short&&vid(c.short);if(!v)return null;
   setAct(v);v.currentTime=Math.max(0,(+c.short_t||0)-1);v.play().catch(()=>{});return {label:'Short '+c.short+' @ '+(+c.short_t||0).toFixed(1)+'s'}};
-window.appHooks={kind:'shorts',video:()=>act,rate:()=>act?act.playbackRate:1,setRate:r=>{if(act)act.playbackRate=r},here:()=>({}),seek:()=>{}};
+window.appHooks={kind:'shorts',video:()=>act,rate:()=>RATE,setRate:r=>{if(act)act.playbackRate=r},here:()=>({}),seek:()=>{}};   // J/L shuttle: temporary, ends back at RATE
 </script></body></html>
 """
 PAGE = AB.inject(CHAT.inject(PAGE.replace("__THEME_CSS__", THEME.CSS), "shorts"))
