@@ -359,6 +359,8 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
     B-roll for a stretch where the picture is not the subject of the sentence, and keep it near the place it shows.
   - **Place labels are bilingual everywhere** (tags, airport names, route-map stops, title cards): Chinese plus the
     English or local name. A tag with only one language is incomplete.
+    It cuts both ways: an English-only venue name needs its Chinese side too (「Raíces 餐厅」「Naomi's Caffe 咖啡馆」), and
+    route-map stops/labels count as labels. Longer bilingual map labels can land on the route line: re-check the last frame.
   - Smaller: when he says a year vaguely (「16几几年」), caption what he said and put the sourced year in a note
     phrased plainly (「建于1694年」), not as a correction; when a guide/he lists colours or items, a small on-screen
     swatch panel that highlights each one as it is said lands well.
