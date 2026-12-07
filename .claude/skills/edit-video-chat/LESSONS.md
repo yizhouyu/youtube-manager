@@ -348,6 +348,21 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
   - Implausible ASR words that both models agree on (十字路 on a cobbled street, 香菇 for a green sauce) are still
     worth a line in HANDOFF with the likely alternative (石子路, 浆果): he corrected both, and a flagged guess saves him a note.
 
+- **His first full-cut review of a batch episode (2026-12-06): four general rules.**
+  - **Under AI narration, the clip's own sound goes.** Mute the clip (or fade it out) wherever a TTS line plays, unless
+    what we say there matters; then don't put narration over it at all. Two voices or a voice over chatter reads as
+    「非常 conflicting」. Check every `voiceover` window, not only the ones he points at.
+  - **The first 3 s must be steady.** A handheld push-in (crop 1.8× + slow-mo) magnified the hand shake; he expects a
+    viewer to tap 「不想看」 on a wobbly first frame. Use a smooth Ken Burns on a sharp still for a small subject, and
+    open on a stable shot.
+  - **No B-roll while he points at something** (「指着对面那扇门」): the cut-away hides what the words refer to. Keep the
+    B-roll for a stretch where the picture is not the subject of the sentence, and keep it near the place it shows.
+  - **Place labels are bilingual everywhere** (tags, airport names, route-map stops, title cards): Chinese plus the
+    English or local name. A tag with only one language is incomplete.
+  - Smaller: when he says a year vaguely (「16几几年」), caption what he said and put the sourced year in a note
+    phrased plainly (「建于1694年」), not as a correction; when a guide/he lists colours or items, a small on-screen
+    swatch panel that highlights each one as it is said lands well.
+
 ## Audio & music
 
 - YouTube Audio Library "no attribution required" tracks are the only claim-safe music. Record
