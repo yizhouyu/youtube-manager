@@ -889,3 +889,4 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
   fine) and swap a shaky open for a steady shot or a still.
 
 - **Narration never fights the clip's own sound (creator, 2026-12-06, after 131: "非常 conflicting").** Where an AI narration line plays, mute the shot's original sound and background (or duck it to inaudible) when what was said there doesn't matter ("路上卖水果"). If our own words there carry meaning, keep them and don't narrate over them. In practice: split a talking shot at the end of its last meaningful line, keep that part as voice, and make the narration part `audio: "mute"` (music carries); ambient-only narration shots are muted too.
+- **Every place label is bilingual (creator, 2026-12-06, watching 137).** Place, airport and site tags (top-left or anywhere) carry both Chinese and English (「安提瓜 Antigua」「阿卡特南戈营地 Acatenango Camp」), never Chinese alone. Clock tags stay Chinese-only.
