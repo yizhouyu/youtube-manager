@@ -529,11 +529,11 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
   const where0=c=>!c?'':c.short?`Short ${c.short} @ ${(+c.short_t||0).toFixed(1)}s`:c.final_t!=null?`终版 ${Math.floor(c.final_t/60)}:${(c.final_t%60).toFixed(1).padStart(4,'0')}`:c.clip?`原片 ${c.clip} @ ${(+c.clip_t||0).toFixed(1)}s`:(c.cut_t!=null?`成片 ${Math.floor(c.cut_t/60)}:${(c.cut_t%60).toFixed(1).padStart(4,'0')}`:'');
   const where=c=>{const w=where0(c);return w&&c.box?w+' ▭':w};
   // 筛选: 全部 / 原片 / 成片 / 终版 (+ Shorts when there are any) by each note's ctx.page; an agent reply goes with
-  // the note it answers (the last note before it). Display only. The choice is kept by the app shell (every page
-  // has its own port, so localStorage alone would forget it per tab / episode); a plain browser keeps it locally.
-  const FILT=(function(){const sel=document.getElementById('cbFilt'),inApp=window.top!==window;
-    const NAMES={raw:'原片',cut:'成片',final:'终版',shorts:'Shorts'};let f='all',lastCat='';
-    try{f=localStorage.getItem('cb_filter')||'all'}catch(e){}
+  // the note it answers (the last note before it). Display only. Each page opens on its own kind (素材 → 原片,
+  // 成片 → 成片, 终版 → 终版, Shorts → Shorts; creator 12/07); a hand-picked filter lasts until he leaves the tab
+  // (the shell's {shenpian:'pause'}) or the page reloads (another episode), then the page's own kind is back.
+  const FILT=(function(){const sel=document.getElementById('cbFilt');
+    const NAMES={raw:'原片',cut:'成片',final:'终版',shorts:'Shorts'},HOME=NAMES[PAGE]?PAGE:'all';let f=HOME,lastCat='';
     function cat(m){const c=m.ctx||{};let k=c.page;
       if(!NAMES[k])k=c.short?'shorts':c.final_t!=null?'final':c.clip?'raw':c.cut_t!=null?'cut':'';
       if(m.role==='creator'){if(k)lastCat=k;return k||'all'}
@@ -541,22 +541,18 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
     function place(d){d.classList.toggle('fhide',f!=='all'&&d.dataset.cat!=='all'&&d.dataset.cat!==f)}
     function refresh(){const n={raw:0,cut:0,final:0,shorts:0};let all=0;
       list.querySelectorAll('.cbm[data-note]').forEach(d=>{all++;if(n[d.dataset.cat]!=null)n[d.dataset.cat]++});
-      const keys=['raw','cut','final'].concat(n.shorts||f==='shorts'?['shorts']:[]);
+      const keys=['raw','cut','final'].concat(n.shorts||f==='shorts'||HOME==='shorts'?['shorts']:[]);
       sel.innerHTML=`<option value="all">全部 ${all}</option>`+keys.map(k=>`<option value="${k}">${NAMES[k]} ${n[k]}</option>`).join('');
-      sel.value=f;sel.classList.toggle('on',f!=='all');
+      sel.value=f;sel.classList.toggle('on',f!==HOME);   // highlighted = not this page's default
       list.querySelectorAll('.cbm').forEach(place);
       let e=document.getElementById('cbFEmpty');const any=list.querySelector('.cbm:not(.fhide)');
       if(f!=='all'&&!any&&all){if(!e){e=document.createElement('div');e.id='cbFEmpty';list.appendChild(e)}
-        e.textContent=`没有在「${NAMES[f]}」上写的意见。右上角选「全部」看所有。`}else if(e)e.remove()}
-    function set(v,tell){if(v!=='all'&&!NAMES[v])v='all';if(v===f&&!tell){return}f=v;
-      try{localStorage.setItem('cb_filter',v)}catch(e){}
-      if(tell&&inApp)parent.postMessage({shenpian:'chatFilter',v},'*');
-      refresh();list.scrollTop=list.scrollHeight}
+        e.textContent=`还没有在「${NAMES[f]}」上写的意见。右上角选「全部」看所有。`}else if(e)e.remove()}
+    function set(v){if(v!=='all'&&!NAMES[v])v='all';if(v===f)return;f=v;refresh();list.scrollTop=list.scrollHeight}
     ['click','mousedown','dblclick'].forEach(ev=>sel.addEventListener(ev,e=>e.stopPropagation()));   // the header click folds the box
     sel.addEventListener('keydown',e=>e.stopPropagation());
-    sel.onchange=()=>{set(sel.value,true);sel.blur()};
-    window.addEventListener('message',e=>{const d=e.data;if(d&&d.shenpian==='chatFilter'&&e.source===parent)set(d.v,false)});
-    if(inApp)parent.postMessage({shenpian:'chatFilterGet'},'*');
+    sel.onchange=()=>{set(sel.value);sel.blur()};
+    window.addEventListener('message',e=>{const d=e.data;if(d&&d.shenpian==='pause'&&e.source===parent)set(HOME)});   // he left this tab
     refresh();
     return {cat,place,refresh,set}})();
   function add(m){const e=document.getElementById('cbEmpty');if(e)e.remove();

@@ -125,8 +125,9 @@ the md are not read back.
 
 The 「和 Agent 聊」 header has a 筛选 menu: 全部 / 原片 / 成片 / 终版 (+ Shorts when there are any), each with its note count,
 by each note's `ctx.page` (older notes without it: by `clip` / `cut_t` / `final_t` / `short`); an agent reply goes with the
-note before it. Display only, `chat.jsonl` is untouched. The pages sit on per-episode ports, so the shell keeps the
-choice (`shenpian.chatFilter`, postMessage `chatFilter` / `chatFilterGet`) and every tab and episode opens with it.
+note before it. Display only, `chat.jsonl` is untouched. Each page opens on its own kind (素材 → 原片, 成片 → 成片,
+终版 → 终版, Shorts → Shorts; creator 12/07), fullscreen chat included; a hand-picked filter lasts until he leaves the tab
+(the shell's `pause` message) or opens another episode, then the page's own kind is back. Not remembered anywhere.
 
 ## Toolbar
 

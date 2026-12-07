@@ -1116,16 +1116,13 @@ try{if(localStorage.getItem('shenpian.side')==='0')setSide(false)}catch(e){}
 function pageFs(on){document.documentElement.classList.toggle('fsmode',on);
   if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.shell)webkit.messageHandlers.shell.postMessage({cmd:'fullscreen',on})}
 window.addEventListener('message',e=>{const d=e.data;if(d&&d.shenpian==='fs')pageFs(!!d.on)});
-// 聊天栏筛选 (chat.py FILT): the pages sit on per-episode ports, so the shell keeps the choice and hands it to every page
+// page preferences (shorts_page: shortsRate): the pages sit on per-episode ports, so the shell keeps them
 window.addEventListener('message',e=>{const d=e.data;if(!d||!e.source)return;
-  // small page preferences kept by the shell for every episode (shorts_page: shortsRate)
   if(d.shenpian==='prefGet'&&/^\w{1,32}$/.test(d.k||'')){let v=null;try{v=JSON.parse(localStorage.getItem('shenpian.pref.'+d.k))}catch(x){}
     if(v!=null)e.source.postMessage({shenpian:'pref',k:d.k,v},'*');return}
   if(d.shenpian==='pref'&&/^\w{1,32}$/.test(d.k||'')){try{localStorage.setItem('shenpian.pref.'+d.k,JSON.stringify(d.v))}catch(x){}
     document.querySelectorAll('.view iframe').forEach(f=>{if(f.contentWindow&&f.contentWindow!==e.source)try{f.contentWindow.postMessage({shenpian:'pref',k:d.k,v:d.v},'*')}catch(x){}});return}
-  if(d.shenpian==='chatFilterGet'){let v='all';try{v=localStorage.getItem('shenpian.chatFilter')||'all'}catch(x){}e.source.postMessage({shenpian:'chatFilter',v},'*')}
-  else if(d.shenpian==='chatFilter'){try{localStorage.setItem('shenpian.chatFilter',d.v)}catch(x){}
-    document.querySelectorAll('.view iframe').forEach(f=>{if(f.contentWindow&&f.contentWindow!==e.source)try{f.contentWindow.postMessage({shenpian:'chatFilter',v:d.v},'*')}catch(x){}})}});
+});
 function fsExited(){if(!document.documentElement.classList.contains('fsmode'))return;document.documentElement.classList.remove('fsmode');
   document.querySelectorAll('.view iframe').forEach(f=>{try{f.contentWindow.postMessage({shenpian:'fsoff'},'*')}catch(e){}})}
 window.shell={toggleSide,fsExited,rail:()=>{const f=cur&&frameOf(cur);if(f&&f.contentWindow)f.contentWindow.postMessage({shenpian:'rail'},'*')},tab:n=>{const t=TABS[n-1];if(t)tab(t[0])},openPath:p=>openEp(p),dirty:dirtyPages,agent:agentOpen,
