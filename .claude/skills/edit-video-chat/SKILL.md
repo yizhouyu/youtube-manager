@@ -335,6 +335,9 @@ Full notes: `~/Desktop/AI Showcase/playbook/references/{lemo-opuscar,huashu-art-
 - **One signature move per film** (an opener style, a match cut, a stamp), placed at the emotional peak; the ending echoes the opening.
 - **Transitions from the material itself** (ink, paper, water, the trip's own texture) rather than generic wipes; design one frame right before animating it.
 
+### 2b-styles. Named styles to try (creator, 2026-12-07)
+- **古典感配乐 + 碎剪** (`styles/classical-fast-cut.md`): median shot ~1.7 s (ours 4.7 s), 1–2-beat cuts in music montages, a 30 s beat-cut teaser, talk covered by 1–2 s B-roll, diary-style text instead of tags/maps; includes the creator's shooting checklist and free classical-music sources. Read it when he asks for this style or the footage suits it.
+
 ## 2b-copyright. Copyright risk in clip audio (creator, 2026-10-08)
 Every episode keeps `edit/copyright_risk.md`: one line per shot that has audible music, with its class and what was done.
 - **Certain risk → fix it without asking:** recorded music, especially with vocals: car stereos, shop or restaurant speakers, a DJ, arena or PA songs.
