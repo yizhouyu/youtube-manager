@@ -182,8 +182,11 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
   dressed as fried chicken) came out as 「KFC和山姆会员店」. Re-run with a context built from the frames before proofreading.
   Single-word disagreements (本期/一起, 就/又, 已关/已经关了) were settled by a three-model vote: Qwen, whisper large-v3
   and the MOSS `xcheck` on the preview.
-  **就 → 又 is the most common slip (creator, 134/135 reviews, 2026-12-06):** before review, list every 「又」 in the captions
-  and check it against a second model on a tight snippet; caption 就 where he said 就 (131's three 又 were real: all models agreed).
+  **就 vs 又: judge by meaning, not by the models (creator, 2026-12-06).** ASR keeps hearing his 「就」 as 「又」, and a
+  second model often agrees, so a vote doesn't settle it. 「又」 means something is done *again* (he did it before and
+  now repeats it: 「我们又回到了这个拱门」 after an earlier visit, 「又等了半个小时」 after already queueing); 「就」 is
+  one-off (「这里就是」「现在就到了」「背后就是火山」). Most of his are 「就」: before review, read every 「又」 in the captions
+  and change it to 「就」 unless the sentence really means "again".
 - **MOSS `--hotwords` echoes the list too (124 C11, 2026-11-10).** In a short or music-heavy preview segment (2:27, 7:09),
   `xcheck preview --hotwords "南京东路,…"` returned the hotword list in order instead of the speech (TER 140–200 %). The
   long segments also had `13 90 13 90`-style timestamp debris inside the text. A run of hotwords, or digits in pairs,
