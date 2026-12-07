@@ -452,7 +452,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         sub("编辑", [item("撤销", Selector(("undo:")), "z"), item("重做", Selector(("redo:")), "z", [.command, .shift]), .separator(),
                     item("剪切", #selector(NSText.cut(_:)), "x"), item("拷贝", #selector(NSText.copy(_:)), "c"),
                     item("粘贴", #selector(NSText.paste(_:)), "v"), item("全选", #selector(NSText.selectAll(_:)), "a")])
-        let tabs = ["封面", "素材", "成片", "Shorts", "标题"].enumerated().map { (i, t) -> NSMenuItem in
+        let tabs = ["封面", "素材", "成片", "终版", "Shorts", "标题"].enumerated().map { (i, t) -> NSMenuItem in
             let it = item(t, #selector(switchTab(_:)), "\(i + 1)"); it.tag = i + 1; it.target = self; return it
         }
         let side = item("显示 / 隐藏边栏", #selector(toggleSidebar(_:)), "s", [.command, .control]); side.target = self

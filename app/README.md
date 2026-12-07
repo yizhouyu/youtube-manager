@@ -15,7 +15,7 @@ launch time points it elsewhere, e.g. a worktree).
 ## How it works
 
 - `main.swift` + `Theme.swift`: one window (native sidebar vibrancy, 52 pt toolbar with the traffic lights),
-  a WKWebView, ⌘1–⌘5 in the 显示 menu, and the 「打开其他文件夹…」 folder picker. It starts
+  a WKWebView, ⌘1–⌘6 in the 显示 menu, and the 「打开其他文件夹…」 folder picker. It starts
   `python -m src.editor.app_server` and stops it on quit.
 - `src/editor/app_server.py`: the shell page (episode list + tabs) and everything behind it. Opening an episode
   starts its `footage_player` (and `review_server` when there is an `edl.json`) on free ports 9100–9399; the
@@ -117,8 +117,9 @@ the md are not read back.
 | 封面 ⌘1 | `thumbnail/editorial.html` or `review.html`, plus a 「选这个」 strip from the newest `thumbnail/v*/covers.json` |
 | 素材 ⌘2 | the raw-footage page (footage_player) |
 | 成片 ⌘3 | the cut review page (review_server); a note says so when there is no `edl.json` |
-| Shorts ⌘4 | new page: each `02 - Export/shorts/*.mp4` with its cover and hook/label from `edit/shorts/<name>.json`; same chat (notes carry `ctx.short`) |
-| 标题 ⌘5 | newest `thumbnail/**/feed_sim*.html`, plus title candidates from `publish_prep/metadata_final.txt` (or `draft_metadata.md`) |
+| 终版 ⌘4 | `final_page.py` on the footage server: the `render --final` master (`02 - Export/<project>.mov`; any other .mov/.mp4 there counts too, newest first, with a version picker), with name / duration / size / render time. Streamed with Range (206), never read into memory or transcoded, so 7–14 GB masters scrub fine. No master yet → 「还没有最终成片」 (with render progress while `--final` runs). Same chat; notes carry `ctx = {final, final_t, page: "final"}` and read `[终版 m:ss.s]` for agents |
+| Shorts ⌘5 | new page: each `02 - Export/shorts/*.mp4` with its cover and hook/label from `edit/shorts/<name>.json`; same chat (notes carry `ctx.short`) |
+| 标题 ⌘6 | newest `thumbnail/**/feed_sim*.html`, plus title candidates from `publish_prep/metadata_final.txt` (or `draft_metadata.md`) |
 
 ## Toolbar
 

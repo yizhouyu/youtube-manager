@@ -512,8 +512,8 @@ def _write(path, text):
 
 # ---------------------------------------------------------------- agent control (read-only: open / tab / seek)
 
-TAB_KEYS = {"cover": "cover", "raw": "raw", "cut": "cut", "shorts": "shorts", "titles": "titles",
-            "封面": "cover", "素材": "raw", "成片": "cut", "标题": "titles", "short": "shorts", "title": "titles"}
+TAB_KEYS = {"cover": "cover", "raw": "raw", "cut": "cut", "final": "final", "shorts": "shorts", "titles": "titles",
+            "封面": "cover", "素材": "raw", "成片": "cut", "终版": "final", "标题": "titles", "short": "shorts", "title": "titles"}
 
 
 def find_project(ep):
@@ -693,7 +693,7 @@ SERVERS = Servers()
 
 app = Flask(__name__)
 LP.register(app)   # 本地视频: dragged-in videos, ~/Movies/审片播放器 (local_player.py)
-PAGE_TABS = ("cover", "raw", "cut", "shorts", "titles", "none")
+PAGE_TABS = ("cover", "raw", "cut", "final", "shorts", "titles", "none")
 TOKENS = {}   # token -> project path (static routes for cover / feed_sim html)
 
 
@@ -794,6 +794,8 @@ def api_open():
         "cover": f"/f/{tok}/{cv}" if cv else None,
         "raw": f"http://127.0.0.1:{raw}/" if raw else None,
         "cut": f"http://127.0.0.1:{cut}/" if cut else None,
+        # 终版: the --final master (final_page.py on the footage server); the page itself says when there is none yet
+        "final": f"http://127.0.0.1:{raw}/final" if raw else None,
         "shorts": f"http://127.0.0.1:{raw}/shorts" if raw and shorts else None,
         "titles": f"/f/{tok}/{fs}" if fs else None,
     }
@@ -1006,7 +1008,7 @@ body.ro .cand button,body.ro #approve,body.ro #rawok{display:none}
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TABS=[['cover','封面'],['raw','素材'],['cut','成片'],['shorts','Shorts'],['titles','标题']];
+const TABS=[['cover','封面'],['raw','素材'],['cut','成片'],['final','终版'],['shorts','Shorts'],['titles','标题']];
 let EP=null, cur=null, others=[], ACTS={};   // ACTS: tab -> the page's header {acts, meta} (appbridge.py)
 const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 function chip(e){return e.ro?'<span class="chip ro">只读</span>':(e.chip?`<span class="chip ${e.chip}">${esc(e.chip_text)}</span>`:'')}
@@ -1089,10 +1091,10 @@ function showEp(j){EP=j;cur=null;ACTS={};TIME={};acts();
   document.title='审片 · '+j.name;const num=/^\d+$/.test(j.label)?j.label:'';
   $('ttl').innerHTML=(num?`<i>${esc(num)}</i>`:'')+`<b>${esc(num?j.name.replace(/^\d+ - /,''):j.name)}</b>`+(j.ro?'<span class="chip ro" title="这个文件夹不会被写入">只读</span>':'');document.body.classList.toggle('ro',!!j.ro);
   $('note').textContent=(j.notes||[]).join(' ');$('note').style.display=j.notes&&j.notes.length?'block':'none';
-  const has={cover:j.tabs.cover||j.covers.length,raw:j.tabs.raw,cut:j.tabs.cut,shorts:j.tabs.shorts,titles:true};
+  const has={cover:j.tabs.cover||j.covers.length,raw:j.tabs.raw,cut:j.tabs.cut,final:j.tabs.final,shorts:j.tabs.shorts,titles:true};
   $('tabs').innerHTML=TABS.map(([k,n],i)=>has[k]?`<button data-k="${k}" title="⌘${i+1}">${n}</button>`:'').join('');
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.k));
-  $('views').innerHTML=TABS.map(([k])=>has[k]?`<div class="view" id="v-${k}">${k==='cover'&&j.covers.length?'<div class="cgrid" id="cgrid"></div>':j.tabs[k]?`<iframe data-src="${esc(j.tabs[k])}" allow="fullscreen; autoplay"></iframe>`:`<div class="empty">${k==='titles'?'还没选封面，选好后这里会把封面和候选标题放进首页里比较':'这一期还没有这个页面，下面可以直接选'}</div>`}${k==='shorts'?'':`<div class="strip" id="s-${k}"></div>`}</div>`:'').join('')
+  $('views').innerHTML=TABS.map(([k])=>has[k]?`<div class="view" id="v-${k}">${k==='cover'&&j.covers.length?'<div class="cgrid" id="cgrid"></div>':j.tabs[k]?`<iframe data-src="${esc(j.tabs[k])}" allow="fullscreen; autoplay"></iframe>`:`<div class="empty">${k==='titles'?'还没选封面，选好后这里会把封面和候选标题放进首页里比较':'这一期还没有这个页面，下面可以直接选'}</div>`}${k==='shorts'||k==='final'?'':`<div class="strip" id="s-${k}"></div>`}</div>`:'').join('')
     +'<div class="view" id="v-none"><div class="empty">这一期没有能打开的页面</div></div>';
   strips();list();
   // once there is a preview the work is reviewing the cut, so open on 成片 (creator 11/11); before that, 素材
@@ -1198,7 +1200,7 @@ async function agentOpen(url){agentErr=null;let r;
 // ready = its page has loaded (an iframe without src also fires load, for about:blank: that one doesn't count)
 document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME'&&e.target.getAttribute('src'))e.target.dataset.ready=1},true);
 // ⌘1–⌘5 also work here when the shell itself has focus (the Swift menu handles them everywhere else)
-document.addEventListener('keydown',e=>{if(e.metaKey&&e.key>='1'&&e.key<='5'){e.preventDefault();shell.tab(+e.key)}
+document.addEventListener('keydown',e=>{if(e.metaKey&&e.key>='1'&&e.key<='6'){e.preventDefault();shell.tab(+e.key)}
   else if(e.metaKey&&e.key==='s'){e.preventDefault();if((ACTS[cur]&&ACTS[cur].acts||[]).some(a=>a.id==='bSave'))pageAct('bSave')}});
 list();setInterval(list,30000);
 {const q=new URLSearchParams(location.search);if(q.get('open'))openEp(q.get('open')).then(()=>{if(q.get('tab'))tab(q.get('tab'));

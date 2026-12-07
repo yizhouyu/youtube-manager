@@ -29,7 +29,7 @@ HOME = os.path.expanduser("~")
 SCHEME = os.environ.get("SHENPIAN_SCHEME") or "shenpian"   # tests: a separate test copy with its own scheme
 APPS = ([os.environ["SHENPIAN_APP"]] if os.environ.get("SHENPIAN_APP") else []) + [os.path.join(HOME, "Applications", "审片.app"),
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "build", "审片.app")]
-TABS = ("cover", "raw", "cut", "shorts", "titles")
+TABS = ("cover", "raw", "cut", "final", "shorts", "titles")
 
 
 def info_path():

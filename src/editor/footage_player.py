@@ -34,6 +34,7 @@ from . import theme as THEME
 from . import storyboard as SB
 from . import appbridge as AB
 from . import shorts_page as SHORTS
+from . import final_page as FINAL
 
 CACHE_ROOT = "/tmp/yt-editor"
 DEFAULT_SOURCE = "01 - Unedited"
@@ -46,6 +47,7 @@ _thumb_sem = threading.Semaphore(3)
 QS.register(app, lambda: PROJECT)
 CHAT.register(app, lambda: PROJECT)
 SHORTS.register(app, lambda: PROJECT)   # /shorts: the 审片 app's Shorts tab (same chat thread)
+FINAL.register(app, lambda: PROJECT)    # /final: the 审片 app's 终版 tab, the --final master (same chat thread)
 
 
 # ---------------------------------------------------------------- helpers

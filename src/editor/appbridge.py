@@ -8,7 +8,7 @@ Two things, both opt-in so the pages behave as before in a browser:
     C             focus the comment box at the current moment (pauses; in fullscreen C keeps its chat meaning)
     R + a button  only inside the app: jump to the same moment on the other page (via the app shell, postMessage)
   Keys never fire while typing in an input. The app shell sends {shenpian: "seek" | "pause"} messages back.
-  appHooks = {kind: 'raw'|'cut'|'shorts', video(), rate(), setRate(r), here() -> jump query, seek(msg), btnHost()}
+  appHooks = {kind: 'raw'|'cut'|'shorts'|'final', video(), rate(), setRate(r), here() -> jump query, seek(msg), btnHost()}
 
 * `read_only(app)`: started with --read-only (projects outside ~/Desktop, e.g. the external drive), the server
   refuses every POST, never writes storyboards or proofread captions, and hides the write buttons.
@@ -38,7 +38,7 @@ def read_only(app):
 
     @app.after_request
     def _banner(resp):
-        if resp.mimetype == "text/html" and request.path in ("/", "/shorts"):
+        if resp.mimetype == "text/html" and request.path in ("/", "/shorts", "/final"):
             resp.set_data(resp.get_data(as_text=True).replace("</body>", RO_CSS + "</body>", 1))
         return resp
 
@@ -100,7 +100,7 @@ JS = r"""<style>
     if(k==='l')fwd(v);else if(k==='j')back(v);
     else if(e.key===',')step(v,-1);else if(e.key==='.')step(v,1);
     else if(k==='c'){if(!comment(v))return}
-    else if(k==='r'&&inApp)jump();
+    else if(k==='r'&&inApp&&(H.kind==='raw'||H.kind==='cut'))jump();   // Shorts / 终版 have no counterpart page
     else return;
     e.preventDefault();e.stopPropagation()},true);
   window.addEventListener('message',e=>{const d=e.data;if(!d||!d.shenpian)return;
@@ -108,7 +108,7 @@ JS = r"""<style>
   // the app's status (scripts/shenpian status): where the playhead is, sent when it changes (at most once a second)
   if(inApp){let last='';setInterval(()=>{const v=H.video();if(!v)return;let h={};try{h=H.here()||{}}catch(e){}
     const s=JSON.stringify(h);if(s===last)return;last=s;parent.postMessage({shenpian:'time',here:h},'*')},1000)}
-  if(inApp&&H.kind!=='shorts'){const host=H.btnHost&&H.btnHost();if(host){const b=document.createElement('button');b.id='abJump';b.type='button';
+  if(inApp&&(H.kind==='raw'||H.kind==='cut')){const host=H.btnHost&&H.btnHost();if(host){const b=document.createElement('button');b.id='abJump';b.type='button';
     b.textContent=H.kind==='cut'?'R 看原片':'R 看成片';b.title=H.kind==='cut'?'跳到这一刻的原片（没用上的部分也看得到）':'跳到成片里的这一刻';
     b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=e=>{e.stopPropagation();jump()};host.appendChild(b)}}
 })();

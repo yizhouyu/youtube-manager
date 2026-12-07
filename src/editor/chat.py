@@ -227,6 +227,9 @@ def _where(ctx):
     box = " ▭" if ctx.get("box") else ""
     if ctx.get("short"):
         return f"[Short {ctx['short']} @ {ctx.get('short_t') or 0:.1f}s{box}] "
+    if ctx.get("final_t") is not None:   # 终版 tab (final_page.py): the full --final master, not a preview
+        t = ctx["final_t"]
+        return f"[终版 {int(t // 60)}:{t % 60:04.1f}{box}] "
     if ctx.get("clip"):
         return f"[原片 {ctx['clip']} @ {ctx.get('clip_t', 0):.1f}s{box}] "
     if ctx.get("cut_t") is not None:
@@ -314,7 +317,7 @@ def register(app, get_project):
         if not isinstance(text, str) or len(text) > 4000 or not isinstance(ctx, dict):
             return jsonify({"ok": False}), 400
         page = body.get("page")
-        if page in ("raw", "cut", "shorts"):
+        if page in ("raw", "cut", "shorts", "final"):
             ctx["page"] = page
         clean_box(ctx)
         if mode == "handoff":   # text optional: hand over whatever is pending
@@ -513,7 +516,7 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
   window.addEventListener('message',e=>{if(e.data&&e.data.shenpian==='rail')toggleRail()});   // 审片.app menu 显示 → 右边栏
   document.getElementById('cbHead').onclick=()=>{setMin(!box.classList.contains('min'));
     try{localStorage.setItem('cb_min',box.classList.contains('min')?'1':'0')}catch(e){}};
-  const where0=c=>!c?'':c.short?`Short ${c.short} @ ${(+c.short_t||0).toFixed(1)}s`:c.clip?`原片 ${c.clip} @ ${(+c.clip_t||0).toFixed(1)}s`:(c.cut_t!=null?`成片 ${Math.floor(c.cut_t/60)}:${(c.cut_t%60).toFixed(1).padStart(4,'0')}`:'');
+  const where0=c=>!c?'':c.short?`Short ${c.short} @ ${(+c.short_t||0).toFixed(1)}s`:c.final_t!=null?`终版 ${Math.floor(c.final_t/60)}:${(c.final_t%60).toFixed(1).padStart(4,'0')}`:c.clip?`原片 ${c.clip} @ ${(+c.clip_t||0).toFixed(1)}s`:(c.cut_t!=null?`成片 ${Math.floor(c.cut_t/60)}:${(c.cut_t%60).toFixed(1).padStart(4,'0')}`:'');
   const where=c=>{const w=where0(c);return w&&c.box?w+' ▭':w};
   function add(m){const e=document.getElementById('cbEmpty');if(e)e.remove();
     if(m.react_to){const t=list.querySelector('[data-mid="'+m.react_to+'"]');
@@ -664,7 +667,7 @@ html.norail:has([data-fsroot].fs) #cbRail{display:none}
     bub.innerHTML='<svg width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/></svg><i class="st"></i><b class="badge"></b>';
     root.appendChild(bub);
     const ep=document.createElement('div');ep.id='cbEp';root.appendChild(ep);
-    const kindLabel='__CHAT_PAGE__'==='raw'?'原片':'成片';
+    const kindLabel=({raw:'原片',shorts:'Shorts',final:'终版'})['__CHAT_PAGE__']||'成片';
     fetch('/api/chat/project').then(r=>r.json()).then(j=>{
       const n=(j&&j.name)||'';ep.textContent=n+' · '+kindLabel;
       const num=(n.match(/^\d+/)||[''])[0];
@@ -748,7 +751,7 @@ QUICK_PHRASES = ["这个clip可以留着", "这段可以多留一点", "这段�
 
 
 def inject(page, kind):
-    """kind: 'raw' (footage page) or 'cut' (review page)."""
+    """kind: 'raw' (footage page), 'cut' (review page), 'shorts' or 'final' (the 终版 tab, final_page.py)."""
     w = WIDGET.replace("__CHAT_PAGE__", kind).replace("__DARK__", theme.DARK).replace("__QUICK__", json.dumps(QUICK_PHRASES, ensure_ascii=False))
     return page.replace("</body>", w + "</body>", 1)
 
