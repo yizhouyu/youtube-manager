@@ -182,6 +182,8 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
   dressed as fried chicken) came out as 「KFC和山姆会员店」. Re-run with a context built from the frames before proofreading.
   Single-word disagreements (本期/一起, 就/又, 已关/已经关了) were settled by a three-model vote: Qwen, whisper large-v3
   and the MOSS `xcheck` on the preview.
+  **就 → 又 is the most common slip (creator, 134/135 reviews, 2026-12-06):** before review, list every 「又」 in the captions
+  and check it against a second model on a tight snippet; caption 就 where he said 就 (131's three 又 were real: all models agreed).
 - **MOSS `--hotwords` echoes the list too (124 C11, 2026-11-10).** In a short or music-heavy preview segment (2:27, 7:09),
   `xcheck preview --hotwords "南京东路,…"` returned the hotword list in order instead of the speech (TER 140–200 %). The
   long segments also had `13 90 13 90`-style timestamp debris inside the text. A run of hotwords, or digits in pairs,
