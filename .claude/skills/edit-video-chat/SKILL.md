@@ -236,12 +236,14 @@ see LESSONS.md for sources). Treat them as the bar every cut must clear:
    episode, but ONLY if the next episode is from the same trip. For the last episode of a trip,
    point to that region's playlist/合集 instead. No separate outro card.
 10. **Chapters = location names** (first at 0:00, ≥ 3, each ≥ 10 s) — written into publish metadata.
-11. **Shorts: two per long video (creator, 2026-10-08).** Their job is to send viewers to the long video. 81–89 Shorts each got about 1.1–1.4k views, but only 2 subscribers between them and almost no lift for the long videos. In HANDOFF.md, propose 2 (plus a backup), each ≤ 60 s:
-    - **Cut as open loops:** show the setup and the tension, and stop before the payoff (the ostrich at the window, but not what happens next; the queue, but not the first bite). The payoff must really be in the long video; never fake a cliffhanger.
-    - **Make the two different:** one a moment (an animal, a reaction, a reveal), the other a question the long video answers.
+11. **Shorts: two per long video (creator, 2026-10-08; rules below from the 2026-12-10 review, which he adopted: 「以后的shorts遵从这个建议」).** In HANDOFF.md, propose 2 (plus a backup):
+    - **About 25 s, never over 30 s.** One thing per Short, and it lands: a clear result or payoff on screen. In the 124–128 review the ≤26 s Shorts with one clear result kept 73–85 % watched (外白渡桥等日出 85 %, 青团付款码 77 %, Costco 73–74 %); 29 s kept 50 % and 46 s kept 12 % and were never pushed past the seed pool.
+    - **Don't count on Shorts to feed the long video.** Across 124–128, ten Shorts (~10k views) sent 8 views to the long videos (0.08 %) and gained 4 subscribers. Open loop vs complete payoff showed no difference, so stop the open-loop / payoff split; cut both as complete, satisfying moments. Growth of the long video rests on its own cover, title and first 30 s.
+    - **The success number is % watched (stayed to watch)**, then subscribers per 1k; not Related-video clicks.
+    - **Make the two different:** one a moment (an animal, a reaction, a reveal), the other a small question the Short itself answers.
     - **Name the series and city on screen** (「中国之旅 · 上海」), never an episode number: each Short stands alone (creator 2026-11-10).
-    - The success number is Related-video clicks, not views.
-    - **The open loop alone didn't work (2026-11-19).** After six weeks of open-loop Shorts, almost nobody tapped through to the long videos. **Cut one of the two Shorts as a complete payoff** (a self-contained story that ends satisfied) and one as an open loop. Log which is which in `02 - Export/shorts/README.md`, so the next check can compare them.
+    - **Cover: a full 9:16 vertical frame**, never a landscape frame with blurred bars (creator 2026-12-07).
+    - If a later test compares two Short styles, log each Short's style in its upload config at upload time; the 124–128 types were never recorded, so that test couldn't be read.
     Leave ~3 s after the last spoken line of each moment: `scripts/make_short.py`'s CTA (creator,
     2026-10-04) sends viewers to the long video through the Short's bottom-left Related-video link
     (「完整版👇 点左下角的链接」 + an arrow at that link, a bell, and the spoken 「完整版在左下角，点进去看」).
