@@ -713,7 +713,7 @@ def subtitle(text, w, h, cache_dir, kind="speech", pos="bottom", style="yellow")
     return _cached(cache_dir, f"sub|{kind}|{text}|{_dims(w, h)}" + ("|top" if pos == "top" else ""), render)
 
 
-DIARY_VERSION = 1        # bump when the diary text's look changes (part of the segment cache key)
+DIARY_VERSION = 2        # bump when the diary text's look changes (part of the segment cache key)
 DIARY_FONTS = [x for x in (_sys_face(_A8 + "PingFang.ttc", 3),                         # PingFang SC Regular
                            _sys_face("/System/Library/Fonts/PingFang.ttc", 3),
                            _sys_face("/System/Library/Fonts/Hiragino Sans GB.ttc", 0))  # W3
@@ -726,7 +726,7 @@ def diary(text, w, h, cache_dir, x=0.07, y=0.12):
     frame. Line breaks are the author's (`\\n`); one emoji may sit in a line. A soft shadow, no plate. The text must
     sit in an empty part of the picture, never on a face: raises if it would leave the frame."""
     def render():
-        size = int((w if _portrait(w, h) else h) * 0.047)
+        size = int((w if _portrait(w, h) else h) * 0.050)
         body = _EMOJI.sub("", text)
         f = _face(DIARY_FONTS, size, body)
         ink = Image.new("L", (w, h), 0)
@@ -750,10 +750,10 @@ def diary(text, w, h, cache_dir, x=0.07, y=0.12):
             Y += lh
         u = h / 1080
         out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        for r, a, dy in ((22 * u, 1.5, 0), (7 * u, 0.9, 2 * u), (1.6 * u, 0.55, 1.2 * u)):
+        for r, a, dy in ((22 * u, 1.7, 0), (7 * u, 1.5, 2 * u), (1.6 * u, 0.9, 1.2 * u)):
             sh = Image.new("L", (w, h), 0)
             sh.paste(ink, (0, int(round(dy))))
-            sh = sh.filter(ImageFilter.GaussianBlur(r)).point(lambda p, a=a: min(150, int(p * a)))
+            sh = sh.filter(ImageFilter.GaussianBlur(r)).point(lambda p, a=a: min(175, int(p * a)))
             L = Image.new("RGBA", (w, h), (0, 0, 0, 0))
             L.putalpha(sh)
             out = Image.alpha_composite(out, L)
@@ -935,7 +935,7 @@ def place_tag(text, w, h, cache_dir, pos="tl", style=None):
     trip-series day marker on a card whose top-left already holds the card's own title.
     style="title" (EDL note_style "title"): no pill, a champagne rule + warm-white Songti, matching the notes."""
     if style == "title":
-        return _cached(cache_dir, f"tag-title{TITLE_VERSION}|{text}|{_dims(w, h)}|{pos}",
+        return _cached(cache_dir, f"tag-title{TITLE_VERSION}|{text}|{_dims(w, h)}|{pos}" + ("|clock" if is_time_tag(text) else ""),
                        lambda: _place_tag_title(text, w, h, pos))
     def render():
         im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
