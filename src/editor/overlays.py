@@ -656,7 +656,7 @@ def _place_tag_title(text, w, h, pos="tl"):
     return out
 
 
-_TIME_TAG = re.compile(r"^(清晨|早上|上午|中午|下午|傍晚|晚上|深夜|凌晨)|\d+点|\d+:\d\d")
+_TIME_TAG = re.compile(r"^(?:前一天|第二天|当天)?(清晨|早上|上午|中午|下午|傍晚|晚上|深夜|凌晨)|\d+点|\d+:\d\d")
 
 
 def is_time_tag(text):

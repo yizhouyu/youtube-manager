@@ -8,6 +8,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from PIL import Image  # noqa: E402
 from src.editor import overlays, render  # noqa: E402
 
+# time tags get the clock, also when they start with a day word
+assert all(map(overlays.is_time_tag, ["前一天中午", "第二天早上", "晚上8点多"]))
+assert not any(map(overlays.is_time_tag, ["外滩·中央", "塔瓦孔温泉 Tabacón"]))
+
 with tempfile.TemporaryDirectory() as td:
     tl = Image.open(overlays.place_tag("红杉 & 国王峡谷 · 第 1/3 天", 640, 360, td)).getchannel("A")
     tr = Image.open(overlays.place_tag("红杉 & 国王峡谷 · 第 1/3 天", 640, 360, td, "tr")).getchannel("A")
