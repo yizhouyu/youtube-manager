@@ -147,6 +147,24 @@ def _fit_chains(fit, src, out, w, h, post):
             f"[{tag}g][{tag}f]overlay='{px}':0,{post}{out}"]
 
 
+_FULL_RANGE = {}
+
+
+def is_full_range(path):
+    """True for full-range (0-255) video, e.g. Pixel phone clips (yuvj420p). Camera clips and our segments are
+    limited range (16-235); joined without converting, the whole film takes the first shot's range tag."""
+    if path not in _FULL_RANGE:
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_range",
+                              "-of", "csv=p=0", path], capture_output=True, text=True).stdout
+        _FULL_RANGE[path] = out.strip().strip(",") == "pc"
+    return _FULL_RANGE[path]
+
+
+def _to_limited(path):
+    """Filter suffix that brings a full-range source to limited range (pixels and tag) before the grade."""
+    return ",scale=out_range=tv" if is_full_range(path) else ""
+
+
 def _fill_scale(edl, w, h):
     """Scale for a clip that already matches the canvas orientation. On a 9:16 canvas, fill and centre-crop
     (phones shoot 9:16, 3:4, 9:19.5 …: never stretch); 16:9 keeps the plain scale it always had."""
@@ -395,6 +413,8 @@ def render_segment_video(edl, shot, fps_str, preset, cache, clean=False):
     fits = [E.fit_of(edl, x) for x in [shot, *shot.get("broll", [])] if x.get("clip")]
     if any(fits):  # vertical clips are framed (blur-fill / crop), not stretched
         extra.append(["fit-1", fits])
+    if any(is_full_range(E.clip_path(edl, x["clip"])) for x in [shot, *shot.get("broll", [])] if x.get("clip")):
+        extra.append("limited-range-1")
     norot = set(edl.get("noautorotate", []))
     used ={shot.get("clip")} | {b.get("clip") for b in shot.get("broll", [])} | {p.get("clip") for p in shot.get("pip", [])}
     if norot & used:  # decoding without the display matrix changes the picture: re-render
@@ -453,7 +473,7 @@ def render_segment_video(edl, shot, fps_str, preset, cache, clean=False):
     if fo:
         vf.append(f"fade=t=out:st={max(0, dur - fo):.3f}:d={fo}")
     k = E.speed(shot)
-    retime = f"setpts=(PTS-STARTPTS)/{k}" if k != 1 else "setpts=PTS-STARTPTS"
+    retime = (f"setpts=(PTS-STARTPTS)/{k}" if k != 1 else "setpts=PTS-STARTPTS") + _to_limited(src)
     fit = E.fit_of(edl, shot)
     if fit:  # vertical clip: blur-fill or crop instead of stretching it to 16:9
         chains.append(f"{vsrc}{retime}[vfit]")
@@ -473,14 +493,15 @@ def render_segment_video(edl, shot, fps_str, preset, cache, clean=False):
         inputs += [*E.input_args(edl, b["clip"]), "-ss", f"{b['in']:.3f}", "-t", f"{bd * bk + 0.2:.3f}", "-i",
                    E.clip_path(edl, b["clip"])]
         bvf = [_fill_scale(edl, w, h), f"fps={fps_str}"]
+        lim = _to_limited(E.clip_path(edl, b["clip"]))
         if grades.get(b.get("grade", "default")):
             bvf.append(grades[b.get("grade", "default")])
         bfit = E.fit_of(edl, b)
         if bfit:
-            chains += _fit_chains(bfit, f"[{k}:v]trim=0:{bd * bk:.3f},setpts=(PTS-STARTPTS)/{bk:.4f}+{at:.3f}/TB,", f"[b{k}]", w, h,
+            chains += _fit_chains(bfit, f"[{k}:v]trim=0:{bd * bk:.3f},setpts=(PTS-STARTPTS)/{bk:.4f}+{at:.3f}/TB{lim},", f"[b{k}]", w, h,
                                   f"{','.join(bvf[1:])},format={_pixfmt(preset)}")
         else:
-            chains.append(f"[{k}:v]trim=0:{bd * bk:.3f},setpts=(PTS-STARTPTS)/{bk:.4f}+{at:.3f}/TB,{','.join(bvf)},format={_pixfmt(preset)}[b{k}]")
+            chains.append(f"[{k}:v]trim=0:{bd * bk:.3f},setpts=(PTS-STARTPTS)/{bk:.4f}+{at:.3f}/TB{lim},{','.join(bvf)},format={_pixfmt(preset)}[b{k}]")
         chains.append(f"[{last}][b{k}]overlay=0:0:eof_action=pass:enable='between(t,{at:.3f},{at + bd:.3f})'[vb{k}]")
         last = f"vb{k}"
     # a pip marked "under_subs" sits below the title/tag/caption overlays (e.g. a full-frame illustration

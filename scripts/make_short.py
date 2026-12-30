@@ -1056,7 +1056,7 @@ def render_segment(spec, seg, idx, work):
     tm = TimeMap(seg)
     dur = seg["out"] - seg["in"]
     grade = spec.get("grades", {}).get(seg.get("grade", ""), "")
-    vf = ["setpts=PTS-STARTPTS"]
+    vf = ["setpts=PTS-STARTPTS", "scale=out_range=tv"]   # phone clips are full range: convert before the grade
     if seg.get("mode", "crop") == "crop":
         zoom = float(seg.get("zoom", 1.0))
         ch = int(round(sh / zoom / 2)) * 2
@@ -1071,7 +1071,7 @@ def render_segment(spec, seg, idx, work):
         chain = f"[0:v]{','.join(vf)}"
     else:  # letterbox over a blurred, darkened fill of the same frame
         g = f",{grade}" if grade else ""
-        chain = (f"[0:v]setpts=PTS-STARTPTS{g},split[a][b];"
+        chain = (f"[0:v]setpts=PTS-STARTPTS,scale=out_range=tv{g},split[a][b];"
                  f"[a]scale=-2:{H // 4},crop={W // 4}:{H // 4},boxblur=12:2,eq=brightness=-0.12,"
                  f"scale={W}:{H}[bg];[b]scale={W}:-2:flags=lanczos[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2")
     if tm.ramped:
@@ -1223,7 +1223,7 @@ def build(spec, out, check=False, check_dir=None):
         video = os.path.join(work, "video.mp4")
         run(["ffmpeg", "-v", "error", "-y", *inputs, "-/filter_complex", vscript, "-map", "[v]",
              "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high", "-pix_fmt", "yuv420p",
-             "-r", str(FPS), "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+             "-r", str(FPS), "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
              "-g", str(FPS), "-movflags", "+faststart", video])
 
         # audio: concat source audio, music bed ducked under speech, loudnorm + limiter
