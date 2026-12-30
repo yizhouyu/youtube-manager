@@ -98,3 +98,10 @@ Card shots get no captions, tags or picture-in-picture. When narration or a tag 
 - **Night to day:** a torch circle that wanders, stops on an animal and opens into daylight joins the two halves without a title card.
 - **Resident tags:** a small name + species + one-line reason ("why it can't go back") carries each story, so the narration doesn't need to repeat it.
 - **Loudness of animal calls:** read the per-second loudness and match it to the shot id before changing a gain. Two neighbouring shots of the same howl were 15 LU apart, and the first fix turned down the wrong one.
+
+## Dropping a clip needs a concrete reason (2026-12-30)
+- The person who filmed a clip meant to keep it: "keep" is the default. Dropping one needs a concrete reason: it repeats another shot (keep the best one), it is blurred / shaky / shows the ground, it is a flubbed or half-said line, or it is a privacy problem. "Pace", "off the main story" and "makes the film longer" are not reasons.
+- Trimming is still editing: keep the interesting seconds, not the whole clip. Rough priority for what must survive: something funny or unexpected, a guide's explanation, an animal or food not seen elsewhere, contact with local people, a good view.
+- Reviewers who only see the preview tend to ask for cuts. Check each requested cut against the rule above before taking it.
+- Before handing over a preview, list the unused footage in a table (`edit/qa/dropped_review.md`: clip, length, what happens, used or not, decision, reason) and check it yourself. A row without a concrete reason goes back into the edit. Clips used for under ~2 s count as unused.
+- An empty transcript does not mean nobody speaks: over barking or music the main model returns nothing. Run a second model on such clips before calling them "no content".
