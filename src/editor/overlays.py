@@ -713,6 +713,59 @@ def subtitle(text, w, h, cache_dir, kind="speech", pos="bottom", style="yellow")
     return _cached(cache_dir, f"sub|{kind}|{text}|{_dims(w, h)}" + ("|top" if pos == "top" else ""), render)
 
 
+DIARY_VERSION = 1        # bump when the diary text's look changes (part of the segment cache key)
+DIARY_FONTS = [x for x in (_sys_face(_A8 + "PingFang.ttc", 3),                         # PingFang SC Regular
+                           _sys_face("/System/Library/Fonts/PingFang.ttc", 3),
+                           _sys_face("/System/Library/Fonts/Hiragino Sans GB.ttc", 0))  # W3
+               if x] + [(p, 0) for p in SUB_FONTS]
+_EMOJI = re.compile("([\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]\ufe0f?)")
+
+
+def diary(text, w, h, cache_dir, x=0.07, y=0.12):
+    """Diary text (EDL `diary`): first-person lines, left-aligned, thin white, top-left corner at (x, y) of the
+    frame. Line breaks are the author's (`\\n`); one emoji may sit in a line. A soft shadow, no plate. The text must
+    sit in an empty part of the picture, never on a face: raises if it would leave the frame."""
+    def render():
+        size = int((w if _portrait(w, h) else h) * 0.047)
+        body = _EMOJI.sub("", text)
+        f = _face(DIARY_FONTS, size, body)
+        ink = Image.new("L", (w, h), 0)
+        d = ImageDraw.Draw(ink)
+        pics = []
+        X, Y, lh = int(w * x), int(h * y), int(size * 1.62)
+        for ln in text.split("\n"):
+            cx = X
+            for part in _EMOJI.split(ln):
+                if not part:
+                    continue
+                if _EMOJI.fullmatch(part):
+                    im = _pin_img(part.replace("\ufe0f", ""), int(size * 1.02))
+                    pics.append((im, (int(cx + size * 0.12), int(Y + size * 0.16))))
+                    cx += im.width + size * 0.24
+                else:
+                    d.text((cx, Y), part, font=f, fill=255, anchor="la")
+                    cx += d.textlength(part, font=f)
+            if cx > w * 0.97 or Y + lh > h * 0.97:
+                raise ValueError(f"diary text leaves the frame: {ln!r}")
+            Y += lh
+        u = h / 1080
+        out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        for r, a, dy in ((22 * u, 1.5, 0), (7 * u, 0.9, 2 * u), (1.6 * u, 0.55, 1.2 * u)):
+            sh = Image.new("L", (w, h), 0)
+            sh.paste(ink, (0, int(round(dy))))
+            sh = sh.filter(ImageFilter.GaussianBlur(r)).point(lambda p, a=a: min(150, int(p * a)))
+            L = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+            L.putalpha(sh)
+            out = Image.alpha_composite(out, L)
+        body_l = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+        body_l.putalpha(ink)
+        out = Image.alpha_composite(out, body_l)
+        for im, at in pics:
+            out.alpha_composite(im, at)
+        return out
+    return _cached(cache_dir, f"diary{DIARY_VERSION}|{text}|{_dims(w, h)}|{x}|{y}", render)
+
+
 def _caption_layout(d, text, w, h, kind, pos):
     """-> (size, lines, font, centre x, first-line y) of a plain (white speech / yellow note) caption."""
     if _portrait(w, h):

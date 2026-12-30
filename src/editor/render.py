@@ -232,7 +232,8 @@ def peak_guard(shot_lufs):
 def _measure_span(inputs, chain, pre_chains=()):
     """Loudness of one shot's audio through `chain` (filtergraph text ending without a label)."""
     graph = ";".join(list(pre_chains) + [f"{chain},ebur128=peak=true:framelog=quiet"])
-    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *inputs, "-filter_complex", graph, "-f", "null", "-"],
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *inputs, "-filter_complex", graph, "-vn", "-f", "null",
+                          "-"],   # -vn: else ffmpeg also decodes the clip's 4K picture into the null output
                          capture_output=True, text=True).stderr
     v = re.findall(r"^\s+I:\s+(-?[\d.]+|-inf) LUFS", err, re.M)
     return {"I": float(v[-1]) if v else None}
@@ -317,7 +318,7 @@ def measure_shot_speech(edl, shot, cache, exclude_local=()):
     graph += [f"[w{i}]atrim={a - t0:.3f}:{b - t0:.3f},asetpts=PTS-STARTPTS[c{i}]" for i, (a, b) in enumerate(wins)]
     graph.append("".join(f"[c{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1,ebur128=framelog=quiet")
     err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", *inputs, "-filter_complex", ";".join(graph),
-                          "-f", "null", "-"], capture_output=True, text=True).stderr
+                          "-vn", "-f", "null", "-"], capture_output=True, text=True).stderr
     v = re.findall(r"^\s+I:\s+(-?[\d.]+|-inf) LUFS", err, re.M)
     lufs = float(v[-1]) if v else None
     if lufs is not None and lufs <= -69:
@@ -407,6 +408,8 @@ def render_segment_video(edl, shot, fps_str, preset, cache, clean=False):
         extra.append(os.path.getmtime(ip) if os.path.exists(ip) else "missing")
     if E.is_vertical(edl):
         extra.append(["v-layout", overlays.V_LAYOUT])
+    if shot.get("_diary"):
+        extra.append(["diary", overlays.DIARY_VERSION])
     ns = edl.get("note_style", "yellow")
     has_note = any(c.get("kind") == "note" for c in E.shot_subs(shot))
     if ns == "title" and (has_note or shot.get("tag")):   # title style also restyles the place tag
@@ -566,8 +569,19 @@ def render_segment_video(edl, shot, fps_str, preset, cache, clean=False):
                              overlays.title_blur_sigma(w, h))))
             ovs.append((overlays.subtitle(s["text"], w, h, ov_dir, s.get("kind", "speech"), s.get("pos", "bottom"), ns),
                         s["t0"], min(s["t1"], dur), fade))
+        for c in shot.get("_diary", []):  # diary text running across shots (attach_diary)
+            ovs.append((overlays.diary(c["text"], w, h, ov_dir, c["x"], c["y"]), c["t0"], c["t1"], (c["fi"], c["fo"])))
     for i, ov in enumerate(ovs, base_inputs):
         png, t0, t1, fade = ov[:4]
+        if isinstance(fade, tuple):  # diary text: fades only where it starts / ends, solid across the cuts between
+            fi_, fo_ = fade
+            inputs += ["-loop", "1", "-framerate", fps_str, "-t", f"{dur + 0.1:.3f}", "-i", png]
+            fx = (f",fade=t=in:st={t0:.3f}:d={fi_}:alpha=1" if fi_ else "") + \
+                (f",fade=t=out:st={max(0, t1 - fo_):.3f}:d={fo_}:alpha=1" if fo_ else "")
+            chains.append(f"[{i}:v]format=rgba{fx}[o{i}]")
+            chains.append(f"[{last}][o{i}]overlay=0:0:eof_action=pass:enable='between(t,{t0:.3f},{t1:.3f})'[v{i}]")
+            last = f"v{i}"
+            continue
         if png is _GLASS:  # blurred patch behind a glass/title note (its input = the rounded or feathered mask)
             (bx, by, bw, bh, _r), mask, sigma = ov[4]
             fd = max(fade, 0.04)
@@ -1199,6 +1213,33 @@ def attach_vo_captions(edl, shots):
     return caps
 
 
+DIARY_FADE = 0.35
+
+
+def attach_diary(edl, shots):
+    """Give each shot `_diary` (its part of every EDL `diary` entry), so the text stays up over quick cuts:
+    {"start": shot id, "at": s after it, "dur": s, "text": "line\\nline", "x": 0.07, "y": 0.12}."""
+    order = [s["id"] for s in edl["shots"]]
+    rows, total = E.timeline(dict(edl, shots=shots))
+    starts = {s["id"]: st for s, st in rows}
+    for s in shots:
+        s.pop("_diary", None)
+    for d in edl.get("diary", []):
+        sid = next((x for x in order[order.index(d["start"]):] if x in starts), None) if d["start"] in order else None
+        if sid is None:
+            continue
+        a = starts[sid] + float(d.get("at", 0.0))
+        b = min(total, a + float(d["dur"]))
+        for s, st in rows:
+            e = st + E.shot_dur(s)
+            t0, t1 = max(a, st), min(b, e)
+            if t1 - t0 < 0.02:
+                continue
+            s.setdefault("_diary", []).append({
+                "t0": round(t0 - st, 3), "t1": round(t1 - st, 3), "text": d["text"], "x": d.get("x", 0.07),
+                "y": d.get("y", 0.12), "fi": DIARY_FADE if a >= st - 1e-6 else 0, "fo": DIARY_FADE if b <= e + 1e-6 else 0})
+
+
 def mix_voiceover(edl, voice_wav, total):
     """Mix the `voiceover` layer (and TTS lines used as sfx) into the concatenated dialogue track in
     place. -> a summary dict for render_status.json, or False when there is nothing to mix."""
@@ -1442,6 +1483,7 @@ def render(project, mode):
     os.makedirs(cache, exist_ok=True)
     shots = E.active_shots(edl)
     attach_vo_captions(edl, shots)
+    attach_diary(edl, shots)
     try:
         level_info = None
         if mode != "package":

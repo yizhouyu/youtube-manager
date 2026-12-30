@@ -95,6 +95,9 @@ def check(edl):
         if v.get("start") not in ids:
             errors.append(f"voiceover {v.get('file')}: start shot {v.get('start')!r} not in the EDL")
     warns += audio_pacing(edl)
+    warns += diary_text(edl)
+    if edl.get("style") in PACE:
+        warns += pace(edl)[1] + beat_cuts(edl)
     e2, w2 = onscreen_text(edl)
     errors += e2
     warns += w2
@@ -230,6 +233,103 @@ def audio_pacing(edl):
     return warns
 
 
+# ---- fast-cut style: pace, beat cuts, diary text (styles/classical-fast-cut.md) ---------------------
+# median shot (s), cuts per minute, share of shots >= 8 s; measured on the two reference vlogs, with some room.
+# A picture change made by B-roll counts as a cut: that is what the viewer sees.
+PACE = {"classical-fast-cut": {"median": (1.4, 2.4), "cuts_per_min": (18, 32), "long_share": 0.06}}
+DIARY_CPS = 4.5
+DIARY_LEAD = 1.5
+DIARY_MAX_LINES = 5
+
+
+def picture_lengths(edl):
+    """[(timeline s, length, shot id)] of every uninterrupted picture: shots split where B-roll starts and ends."""
+    rows, total = E.timeline(edl)
+    out = []
+    for s, st in rows:
+        d = E.shot_dur(s)
+        cuts = {0.0, d}
+        for b in s.get("broll") or []:
+            a = E.src_to_local(s, s["in"] + b.get("at", 0))
+            cuts |= {min(d, max(0.0, a)), min(d, max(0.0, a + b.get("dur", 0)))}
+        cs = sorted(cuts)
+        keep = [cs[0]]
+        for c in cs[1:]:
+            if c - keep[-1] > 0.05:
+                keep.append(c)
+        out += [(st + a, b - a, s.get("id")) for a, b in zip(keep, keep[1:])]
+    return out, total
+
+
+def pace(edl):
+    """({median, mean, cuts_per_min, long_share, n, total}, warnings) against the EDL style's targets."""
+    pics, total = picture_lengths(edl)
+    if not pics or not total:
+        return {}, []
+    ls = sorted(p[1] for p in pics)
+    st = {"n": len(ls), "total": total, "median": ls[len(ls) // 2], "mean": total / len(ls),
+          "cuts_per_min": 60 * (len(ls) - 1) / total, "long_share": sum(1 for x in ls if x >= 8) / len(ls)}
+    want, warns = PACE.get(edl.get("style")), []
+    if want:
+        lo, hi = want["median"]
+        if not lo <= st["median"] <= hi:
+            warns.append(f"pace: median picture {st['median']:.2f} s (target {lo}–{hi} s)")
+        lo, hi = want["cuts_per_min"]
+        if not lo <= st["cuts_per_min"] <= hi:
+            warns.append(f"pace: {st['cuts_per_min']:.1f} cuts/min (target {lo}–{hi})")
+        if st["long_share"] > want["long_share"]:
+            longs = ", ".join(f"{sid} {_ts(t)} ({d:.0f} s)" for t, d, sid in pics if d >= 8)
+            warns.append(f"pace: {st['long_share']:.0%} of the pictures run >= 8 s (target <= "
+                         f"{want['long_share']:.0%}; keep them for the emotional peaks): {longs}")
+    return st, warns
+
+
+def beat_cuts(edl):
+    """Cuts of beat montages (shots with `beats`) that land after the beat: a late cut always feels off."""
+    if not any(s.get("beats") for s in edl.get("shots", [])):
+        return []
+    from .montage import grid_check
+    try:
+        rows = grid_check(edl)
+    except (OSError, subprocess.CalledProcessError) as e:
+        return [f"beat grid not checked: {e}"]
+    return [f"{sid}: the cut at {_ts(t)} is {f:.0f} frames after the beat (run src.editor.montage)"
+            for sid, t, f in rows if f >= 1]
+
+
+def diary_text(edl):
+    """Diary entries: long enough to read, <= 5 lines, never two at once, not past the end."""
+    warns, seen = [], []
+    if not edl.get("diary"):
+        return warns
+    rows, total = E.timeline(edl)
+    starts = {s.get("id"): st for s, st in rows}
+    for d in edl["diary"]:
+        name = f"diary 「{_q(d['text'].splitlines()[0], 14)}」"
+        if d.get("start") not in starts:
+            warns.append(f"{name}: start shot {d.get('start')!r} is not in the cut: it falls on the next one or vanishes")
+            continue
+        t0 = starts[d["start"]] + float(d.get("at", 0))
+        t1 = t0 + float(d["dur"])
+        need = count_hanzi(d["text"]) / DIARY_CPS + DIARY_LEAD
+        if d["dur"] < need - 0.1:
+            warns.append(f"{name} at {_ts(t0)}: {d['dur']:.1f} s on screen, needs ~{need:.1f} s to read")
+        if len(d["text"].splitlines()) > DIARY_MAX_LINES:
+            warns.append(f"{name} at {_ts(t0)}: more than {DIARY_MAX_LINES} lines")
+        if t1 > total + 0.05:
+            warns.append(f"{name} at {_ts(t0)} runs past the end of the video")
+        for a, b, other in seen:
+            if min(t1, b) - max(t0, a) > 0.05:
+                warns.append(f"{name} at {_ts(t0)} overlaps {other}")
+        for x in E.timeline_subs(edl):
+            if min(t1, x["t1"]) - max(t0, x["t0"]) > 0.3:
+                warns.append(f"{name} at {_ts(t0)} shares the screen with the {'note' if x['kind'] == 'note' else 'caption'} "
+                             f"「{_q(x['text'], 12)}」: one text at a time")
+                break
+        seen.append((t0, t1, name))
+    return warns
+
+
 # ---- on-screen text (retro 2026-11-08 #2) --------------------------------------------------------
 # 1. fillers: a trailing particle (120: 「字幕的结尾应该不需要"啊"」) or an interjection phrase (121: 「一般"妈呀"
 #    不要剪进字幕」); whole-line interjections reuse captions_clean's lists.
@@ -249,7 +349,8 @@ DANGLING_END = re.compile(r"(?:因为|所以|但是|而且|并且|如果|虽然|
                           r"(?<![平暖温柔缓祥附总])和|很|最|跟|被|从|[（(《“])$")   # a cue can't end on these
 CONT_START = re.compile(r"^(?:的(?!确)|了(?![解不])|们|吗|呢|和|与|以及|或者|并且|而且|似的|[）)》”」])")  # nor start
 # 3. digits: src.editor.digits.convert, with set phrases protected (memory caption-digits: keep 第一/一路/百年)
-DIGIT_KEEP = re.compile(r"(?<![零〇一二两三四五六七八九十百千])(?:第一|一路|百年|一起|一下|一点(?!钟)|一些|一样|一直|一天|"
+DIGIT_KEEP = re.compile(r"[一二三四五六七八九]{2}[十百千万](?![一二三四五六七八九])|"            # 四五十只: an approximate count has no digit form
+                        r"(?<![零〇一二两三四五六七八九十百千])(?:第一|一路|百年|一起|一下|一点(?!钟)|一些|一样|一直|一天|"
                         r"一会|一边|一切|一共|一般|一定|四周|四处|十分(?!钟)|千万|万一|一一)")
 # 4. internal references (122: 「这里不用写序号（e.g. 117 118) 因为这是内部编号」; 10/23: 「左下角有写"第一版"」)
 INTERNAL_RX = [
@@ -321,6 +422,12 @@ def onscreen_items(edl):
         for i, x in enumerate(E.shot_subs(s)):
             items.append({"t0": st + x["t0"], "t1": st + x["t1"], "sid": sid, "kind": x["kind"], "text": x["text"],
                           "local0": x["t0"], "local1": x["t1"], "n": i})
+    starts = {s.get("id"): st for s, st in rows}
+    for d in edl.get("diary", []):
+        if d.get("start") in starts:
+            t0 = starts[d["start"]] + float(d.get("at", 0.0))
+            items.append({"t0": t0, "t1": t0 + float(d.get("dur", 0)), "sid": d["start"], "kind": "diary",
+                          "text": re.sub(r"\s*\n\s*", " ", d["text"])})
     items.sort(key=lambda x: x["t0"])
     return items
 
@@ -380,7 +487,7 @@ def onscreen_text(edl, glossary=None):
             if m:
                 errors.append(f"{sid}: {what} 「{_q(text)}」 shows {why} 「{m.group(0)}」: internal, never on screen")
                 break
-        if kind in ("speech", "note"):
+        if kind in ("speech", "note", "diary"):
             why = filler_warn(text)
             if why:
                 warns.append(f"{sid}: {what} 「{_q(text)}」 {why}")
@@ -426,7 +533,12 @@ def original_names(items, glossary):
 def main():
     if len(sys.argv) != 2:
         sys.exit('usage: python -m src.editor.lint "<project>"')
-    errors, warns = check(E.load(sys.argv[1]))
+    edl = E.load(sys.argv[1])
+    errors, warns = check(edl)
+    st, _w = pace(edl)
+    if st:
+        print(f"pace   {st['n']} pictures in {_ts(st['total'])}: median {st['median']:.2f} s, mean {st['mean']:.2f} s, "
+              f"{st['cuts_per_min']:.1f} cuts/min, {st['long_share']:.0%} >= 8 s")
     for m in errors:
         print("ERROR  " + m)
     for m in warns:

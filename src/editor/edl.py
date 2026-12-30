@@ -35,6 +35,14 @@ The agent writes it, the review page edits it, the renderer reads it. Plain JSON
                                                # "tts_chain": false (EDL) restores the legacy raw-file +
                                                # fixed-gain path.
                                                # Caption it with subs on the shots (cards: bake the text in)
+                                               # "hit": track time wanted at the start shot; montage.snap moves
+                                               # it to the nearest bar and writes `in` (see src/editor/montage.py)
+  "diary": [{"start": "s012", "at": 0.4, "dur": 9.0, "text": "第一行\\n第二行 🐶", "x": 0.07, "y": 0.12}],
+                                               # diary text: first person, 2-5 short lines, left-aligned thin white
+                                               # with its top-left corner at (x, y); stays up across cuts. Keep it
+                                               # in an empty part of the picture, never on a face; dur >= 字数/4.5
+                                               # + 1.5 s (lint checks)
+  "style": "classical-fast-cut",               # optional: lint reports the pace against this style's targets
   "music_volume": 0.30,                        # music gain when nobody is talking
   "music_duck": 0.08,                          # music gain under speech (subtitle intervals)
   "master": "linear",                          # final mastering: measured linear gain to -14 LUFS + 4x-oversampled
@@ -83,6 +91,8 @@ The agent writes it, the review page edits it, the renderer reads it. Plain JSON
                                                # skip_on=false restores them
       "skip_auto": [[3.1, 3.7]],               # (written by tighten) which skip spans are its own;
                                                # the rest of `skip` is hand-made and survives re-runs
+      "beats": 2,                              # optional: length in beats of the music (or "beat" / "bar" =
+                                               # end on the nearest one); montage.snap sets `out`
       "tighten": false,                        # optional: tighten leaves this shot alone
       "sfx": [{"file": "sfx/whoosh.mp3", "at": 0.0, "gain": 0.8}],   # sound effects (shot-local s)
       "speed": 4,                              # timelapse factor (audio muted when > 1)
