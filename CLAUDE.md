@@ -22,7 +22,9 @@ him with `scripts/shenpian open <ep> --tab cut` (see `app/README.md`).
   playlist; poll `upload_progress[uid]`. Sets category 19, `defaultLanguage=zh-CN`. Note:
   `locationDescription` is NOT settable via the API (set it manually in Studio); the
   hashtag prepend can duplicate the description's hashtag line — push DESCRIPTION as-is.
-- **`src/thumbnail_generator/`** — `generator.add_text_to_image` (pure Pillow, 1280×720 crop +
+- **`scripts/make_cover.py`** + **`src/thumbnail_generator/slant.py`** — the default covers: one full photo + white
+  slanted text (Smiley Sans, `assets/fonts/`, OFL), 16:9 / 16:10 / 360 / 168 files, face checks, `covers.json`.
+- **`src/thumbnail_generator/`** (older styles, not for new covers) — `generator.add_text_to_image` (pure Pillow, 1280×720 crop +
   outlined text), `compositor.render_option` (the thin wrapper), `polish.render`
   (color-grade + vignette + dual-stroke text — the nicer renderer), `collage.py` (frame grab +
   split panels, legacy) and `layered.py` (multi-place thumbnails: hero + tilted cards / circle

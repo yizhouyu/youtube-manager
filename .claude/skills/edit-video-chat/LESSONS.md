@@ -638,7 +638,7 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
 
 - **B站 16:10 covers: re-crop from the source, don't blur-pad (131 art director).** `export_for_platforms`' default
   pad mode adds blurred bands that read as a frame; build the 16:10 version from the same source frame with a taller
-  window and re-place the text. Also keep the title stroke thin (~4–5 % of the font size): 7.5 % read as a sticker.
+  window and re-place the text. `scripts/make_cover.py` does this.
 
 - **Disk: drop the render caches as soon as the final is checked, not after the upload (creator, 2026-12-07).** On
   12/06 two `/tmp/yt-editor/<project>/seg_3840` caches (~30 GB each) left the disk at 3–6 GB and killed 133's final
@@ -954,7 +954,7 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
 - **A clip shorter than its card shot loops back to frame 1.** Export teaser clips at least 0.3 s longer than the shot, and keep a covering photo's `t1` just past the next skip, or a few frames of the shot underneath flash through.
 - **When the light (or any visible event) and the sentence about it are seconds apart, move the sentence, not the picture,** and say so in HANDOFF. Lights off → black → a flashlight click works as the bridge to the next-episode teaser.
 - **A phone close-up replaces a dark digital zoom only when the pose matches;** overlaid at the same moment it reads as the camera pushing in. Bake such cards before queueing the render.
-- **Clean cover type:** one colour, no stroke, Futura Bold word + one PingFang line, on a part of the photo that is already calm. If a vertical photo needs room for type, extend only its out-of-focus background by mirroring its own edge with rising blur; a pasted blur panel shows a vertical seam.
+- **Cover type:** the default lettering is in the publish skill, Step 3 (`scripts/make_cover.py`). Put it on a part of the photo that is already calm, and never extend or blur the photo to make room for it.
 
 - **Photo cards draw no captions or diary text, and nothing warns you (ep 142, 2026-12-30).** A still used as a `card` under a narration line lost two subtitles, and another lost its diary line and sat silent for 4 s, because the music only started on the next section. Make the photo a short 4K clip whenever words run over it, and start the next section's music on that shot. `src.editor.lint` now warns about diary text over a card.
 - **Check the silence list and the 2-s contact sheet again after every EDL change, not only after the first render.** Both faults above came in with a fix made after QA round 1.

@@ -123,38 +123,61 @@ description hook, tags, and a **proper-noun glossary**.
 
 His AI and editing workflow is fine to publish. Check for these in QA and before every upload.
 
-## Step 3 — Design the thumbnail (by looking)
+## Step 3 — Covers: one photo, one concrete line
 
-**Packaging gate and what the 2026-11-09 studies found** (`sessions/growth/packaging_study_zh_2026-11-09.md`: 17 Chinese channels, 139 outliers; `packaging_study_en_2026-11-09.md`: 13 English channels plus Hitfactor/Eden/1of10 data). The creator looks at the cover first, then the title (2026-11-09), so the cover carries the click.
-- **Gate before any design:** write one line on why a stranger would click, and name the single subject that still reads at 168 px. If you can't write it, change the angle, not the styling.
-- **The subject matters most, not the styling.** Inside a channel, color, contrast, face size and text amount don't separate outliers from typical videos (±2–6% in large studies). What does: the *state of the moment*: night views (24% of Chinese outliers vs 4% of controls), a festival, weather or extreme temperature (16% vs 0%), and an animal (5/39 English outliers vs 0/26). Use them whenever the footage has them; with an animal, make one animal-hero version.
-- **Iterate on different subjects, not on grading.** The candidates you compare should differ in what they show.
-- **Text:** one line, ≤10 Chinese characters (or ≤5 English words), readable at 168 px. A question on the cover helped in Chinese (27% vs 9%).
-- **Sharpness gate (creator, 2026-11-09: 「没选其他几个都原因是它们糊」).** Choose each cover frame by measured sharpness: scan ±1 s around the moment and keep the frame with the highest Laplacian variance, with no motion blur. Never upscale a crop past the source resolution. Denoise and sharpen lightly after `retouch`. Inspect at 100% (1280×720), and drop any soft candidate before anyone sees it. Night footage is the usual culprit.
-- **Blind read:** before showing him, a viewer sub-agent looks at `scripts/feed_sim.py` output at 168 px without being told which tile is ours and says what it sees and what it would click.
-- His two reference covers (both 3.45× their channel's median): 大白小宇 ygFnBtfS1Cg and Lumie tGnWt45xTWo. Both have a real expression, one big saturated color block, and a short Chinese line.
-- Pending his decision (asked 2026-11-09): a face + landmark version for A/B, and Chinese big text as the main line for China episodes.
+**This is the default for every episode (approved 2026-12-30). It replaces the earlier styles: collages, diagonal seams, photo cards, yellow accents and stroked type.**
 
-**What the creator actually picks (88–94, 2026-09-29):** a calm, iconic *hero photo that says the
-place* (the dunes at sunset, the carrier, the UFO welcome sign, the cove, the sunset tide pools), or
-the most *unusual close-up* of the day (the teddy-bear cholla on a shoe beat a generic Joshua tree);
-a big place name or 2-line title in clean large type in empty sky; and **1–2 white-bordered tilted
-photo cards** (a circle inset with a pointer line is fine). Restraint wins: hero + ≤2 extras, no
-clutter. The art director's top pick lost 3 of 7 times, always to the option with the more
-distinctive hero or fewer elements — weight those. Never offer equal strips/grids again (not even
-as "old" comparison options), and use his face only in a clearly flattering frame.
+**The photo**
+- One photo of our own fills the whole frame. No collage or grid, no cream or paper margins, no white borders, no second photo on top.
+- Prefer people or hands in the middle of doing something: raising two cups, holding food, walking into a place, pointing at an animal. An animal, a dish or a view on its own is the fallback.
+- Light with a mood: sunset, a beam of light in the dark, clear sky over green hills.
+- People on camera are the creator, companions and guides who are in the video, never a passer-by's face. Faces are whole, sharp and natural: eyes open, not mid-word, no odd angle.
+- Use only moments that are in the cut, and keep the photo real. Crop, retouch and overall tone are fine; never move, remove, add or swap anything, and no AI-generated images.
+- The subject still reads at 168 px. If a stranger can't tell in one line why to click, change the photo, not the styling.
+- Night, a festival, extreme weather and animals did better in the 2026-11 outlier studies, so look for those moments first.
+- **Sharpness:** scan ±1 s around the moment and keep the frame with the highest Laplacian variance. Never enlarge a crop past the source resolution; look at 100% and drop soft ones.
 
-**One photo by default (creator, 2026-10-22).** A hero photo plus a diagonal wedge of a second photo looked bad on 121: 「还是应该是一张照片…除非你有更好的剪辑方式」. Build covers from a single strong photo. Use two only when the layout is clearly better than a wedge, and always show the single-photo version next to it.
+**The words**
+- Big text says one concrete thing that happens in this episode: a real number, a contrast or a result (「爬了800级台阶」「以为是小店，坐了300人」). About 2–8 characters, at most two lines, three only when the space is narrow. A place name alone, or a line that fits any episode, is not enough.
+- Every number and claim is in the video. No question on the cover, no hype, no bargain words (免费、便宜、只要…元).
+- The place goes small above the big text, Chinese + English (「某国 SOMEWHERE」). One more small line underneath is optional and only supports the big one.
+- Cover and title say two different things that belong together.
+- White, no stroke, no yellow, no arrows. Slanted and growing from left to right, in Smiley Sans 得意黑. The photo behind the letters is softly darkened.
+- Put it on sky or a dark, calm area. It never touches a face, hat, animal face or whatever the hands hold.
+- **All episodes of one trip or series use the same lettering** and the same place-name treatment; only words, position and photo change.
 
-**Viewer pass on the description, every video (creator, 2026-10-22):** 「以后你也要有这种观众小弟的来回来搞这个 YouTube 简介」. Before upload, a viewer sub-agent reads the title, the first 2 lines shown before 展开, the full description, chapters, tags and the pinned comment, the way a real viewer below the video would. It returns concrete rewrites: a hook in the first line, where to start watching, a one-line channel intro, cuts to anything redundant, AI-sounding or internal, B站 adaptations (no clickable links; tags), and a pinned question a new viewer can actually answer. You decide what to apply and show him the result. First run: 123 (moved the date out of line 1, deleted an internal note that leaked unlisted playlist IDs).
+**The process**
+1. **Find moments.** `_scan.jpg` gives the arc; re-extract the hot windows every ~1 s (contact sheets in `/tmp`), then pull the finalists at full resolution. Look through the phone album too.
+2. **Offer about 8 photos from different scenes**, numbered, not one photo in 8 layouts. Fewer is fine when the footage is thin; never pad with weak ones. Numbers continue across rounds and are never reused (「9 · …」 at the start of `title`). Leave out `big` in the tool for photo-only candidates, or add draft words when they help him choose. He picks in 审片.app.
+3. **Letter the picked photo**, and the whole trip together, with `scripts/make_cover.py`. The lettered version gets a new number and its `title` names the photo it came from.
+4. **Check every cover, both shapes:** the tool runs `face_check.py` and looks for text on faces. It can't see people from behind, animals or held objects, so look at full size yourself. Then look at 168 px (the tool writes a sheet to `/tmp/covers_168.png`): the big words must read at once; the small lines don't have to.
+5. **A sub-agent that did not make it** looks at full size and 168 px before he does: text on the subject, clogged counters (画, 最, 贵), anything the video doesn't show, the 16:10 version separately.
+
+```bash
+./venv/bin/python scripts/make_cover.py --photo <photo.jpg> --out "<project>/02 - Export/thumbnail/v2" --id 9_stairs \
+    --big '爬了/800级台阶' --small '从山脚走到山顶' --place '某地 SOMEWHERE' --at bottom-left --size 260
+```
+For a round or a trip, use `--config` with shared `defaults`; the file's docstring lists every option. Each cover gives `<id>_youtube.jpg` (1920×1080), `<id>_bilibili.jpg` (1920×1200, cut again from the photo, never padded), `<id>_360.jpg`, `<id>_168.jpg` and a `covers.json` entry. A cover that fails the face check is not listed; add `face_ok` with the reason only after looking at full size.
+
+**A new round goes in the next `thumbnail/v<N>/`.** The app shows only the newest folder, so carry the older candidates over with `--keep-from <old folder>`. He may have the app open: build the round somewhere else, check it, then move the folder in. Never write `thumbnail/CHOSEN` or `app_picks.json`; only his click does.
+
+After he picks, copy the chosen `<id>_youtube.jpg` and `<id>_bilibili.jpg` to `thumbnail/thumbnail_youtube.jpg` and `thumbnail/thumbnail_bilibili.jpg` for the upload steps. The cover's moment also appears in the first seconds of the video.
+
+**Platform specs (checked 2026-09)**
+
+| | YouTube | Bilibili 封面 |
+|---|---|---|
+| Aspect / size | 16:9; min width 640 (up to 3840×2160 accepted) | **16:10**; recommended ≥1146×717, min 960×600 |
+| Max file | **2 MB via mobile app**; 50 MB desktop Studio & Data API | 5 MB |
+| Formats | JPG, PNG | JPEG, PNG |
+
+Sources: [YouTube Help 72431](https://support.google.com/youtube/answer/72431),
+[Data API thumbnails.set](https://developers.google.com/youtube/v3/docs/thumbnails/set), Bilibili
+Open Platform 封面上传 spec (mirrored at [bilibili.apifox.cn](https://bilibili.apifox.cn/api-23705555);
+the official help center has no public cover page). Cards overlay the duration (bottom-right) and, on B站, play and
+弹幕 counts (bottom-left), so prefer a spot higher up when the photo allows it.
 
 **Keep the original images next to the covers (creator, 2026-10-22).** Every frame or photo used in any cover candidate is saved untouched, at native resolution, in `02 - Export/thumbnail/editorial_src/`. Name each file `<clip>_<seconds>.png/jpg`; for stills or renders, name it after its source. A line in THUMBNAILS.md says which cover uses which file. Purpose: later collages of covers across episodes. Never keep only the composited cover.
-
-**Judge every cover at feed size (creator, 2026-10-22, 123 map cover):** 「封面的话其实大家是看不到那些小字的」.
-- Before recommending a candidate, save and look at a 360 px-wide copy (phone feed) and a 168 px-wide copy (sidebar).
-- Anything unreadable at 360 px doesn't belong on the cover: place labels, tiny photo windows, edition marks, long sublines.
-- Use at most 2 big text elements.
-- Show the 360 px previews next to each candidate on the review page.
 
 **Outlier scan + feed simulator (2026-11-08, research `video_CFbnVpSsDFQ` #1; CTR is 1–3%):**
 - **Monthly:** run `./venv/bin/python scripts/outlier_scan.py --ours`. It uses yt-dlp, no API quota. Channels are in `sessions/growth/reference_channels.txt`. Output is `sessions/growth/outliers_<date>.md/.json`. Before writing the cover/title brief, read the latest file and borrow 2–3 *frameworks* from it, not topics.
@@ -165,152 +188,26 @@ as "old" comparison options), and use his face only in a clearly flattering fram
 recognisable: `from src.editor.favicon import link` → put `link("thumb")` (or "short"/"cut"/"raw")
 in `<head>`, plus a `<title>` with the episode number and name.
 
-**Options + art director loop (creator, 2026-09-28):**
-- Make several options: single-image variants plus a collage for multi-place episodes.
-- Then spawn an independent **art-director** sub-agent. It looks at every option at full size and at mobile size, compares it with the channel's best performers, and returns concrete critiques and suggestions.
-- Revise and re-show it, and iterate until the art director signs off.
-- Record the final pick and the art director's notes in `thumbnail/THUMBNAILS.md`.
-
-**Style by episode type (creator, from 86 on):** if the episode covers several distinct places, the **main** option is a multi-place thumbnail with one short calm line. If it's essentially one place, use a single big image. Always offer both kinds so he can pick.
-
-**Multi-place = layered, never equal strips (creator, 2026-09-28: "三个并排放很不好。应该有一点层次，或者叠上去").** Build it with `src/thumbnail_generator/layered.py`:
-- Structure: one dominant hero image (the strongest place, or his normal smile with a subject) fills the frame. One or two other places sit on top of it.
-- Ways to layer them:
-  - tilted white-bordered photo cards with shadows and small place tags;
-  - a ringed circle inset;
-  - rembg cut-outs, with a white outline or graded into the scene and given a contact shadow;
-  - a big place word set *behind* the hero's subject (the `subject` layer).
-- Keep all layers in one colour world.
-- Limits:
-  - At most 2 insets. Drop any place that is too small to read at 168 px (e.g. a distant landmark) and put it in the title instead.
-  - Keep the cut-out's real base/ground so scale still reads.
-  - Clean distractions with `clean()` clone boxes, not blur.
-- If the creator prefers a single image, the best layered option is usually that image plus one card.
-- Never offer equal side-by-side strips (2-up or 3-up) again, not even as an alternative (creator, 2026-09-29: "太丑").
-- If the thumbnail uses the creator's face, it must be a flattering frame: natural smile, eyes open, not mid-word, good light, no lens flare, no odd angle. The art director checks this explicitly. If no such frame exists, use a scene-based layout.
-- Pattern research and reasons: `sessions/thumbs/research/PATTERNS.md` (local).
-
-**Multi-pass frame extraction** (scratch → `/tmp`):
-1. **Coarse** — the 12-frame `_scan.jpg` from Step 1 gives the whole arc.
-2. **Dense** — pick the hot windows (best landmarks, faces, golden hour) and re-extract every
-   ~1s into per-window folders, one contact sheet each (glob a per-window folder; `tile` sorts
-   glob input alphabetically so order stays sane).
-3. **Full-res finalists** — pull the 3–5 best at `-q:v 1`, `Read` each, **reject motion blur**.
-   Source is usually 4K so quality is not the constraint.
-
-**Choosing the frame:**
-- Prefer **face + landmark** (expressive faces lift CTR ~20–30%), but the subject's **eyes
-  must be open**, and **do NOT single-cover one person's mouth** with an emoji/pill/title block
-  — it looks weird and conspicuous. Pick a **relaxed-mouth** frame, or fall back to a striking
-  **no-face landmark** shot.
-- The frame must instantly say *which place* this is; calm area (sky/water) for text room.
-- **Keep frames real — do NOT switch to AI image generation.** A genuine frame beats synthetic
-  "AI slop" for a real channel.
-
-**Render the title text onto the frame** with the shared Pillow compositor (crops to
-1280×720, stroked outline). Text: **≤4 words**, big (≥~70px tall), **high contrast** vs the
-exact pixels behind it (e.g. yellow-on-dark), top-left safe zone, clear of the duration stamp.
-
-```bash
-./venv/bin/python - <<'PY'
-import sys; sys.path.insert(0,'.')
-from src.thumbnail_generator.compositor import render_option
-render_option("<abs base.jpg>",
-    {"main_text":"震撼故宫","subtitle":"必看攻略","text_color":"#FFD700",
-     "outline_color":"#000000","position":"top","font_size_main":130},
-    "<abs 02 - Export/thumbnail/thumbnail.jpg>")
-PY
-```
-
-**Polish the look — poster style (`src/thumbnail_generator/polish.py`).** Don't ship a bare
-frame. Prefer **`polish.render_poster(base, out, lines, tag=…, promise=…, position=…)`** — the
-lizheng-style cover: grades the base (saturation/contrast/warmth/unsharp + **vignette**), then
-sets a **big heavy-weight title** (bundled `assets/fonts/heavy.otf` = Noto Sans SC Black) as
-1–2 lines where **yellow carries the punchy keyword and white the rest**, plus an optional
-**top tag** (小黑标签, e.g. `阿拉斯加 Katmai`) and a **bottom promise strip** (黄条 one-line
-content promise). `position` (`upper`/`center`/`lower`) is chosen to clear the subject/face.
-Title and promise must not restate each other; the title creates the click, the promise says
-why it's worth it. (`polish.render(...)` is the simpler single-line variant.) (Tier B, optional: `mediapipe` selfie-segmentation to blur/darken the background
-behind a person. See `docs/thumbnail-polish-playbook.md`.)
-
-**Deterministic layout protocol.** Don't eyeball-nudge forever — reason in bounding boxes.
-Mark the `face`, `main_title`, `secondary_text` rectangles; **text (incl. its stroke/shadow)
-must NOT intersect any face box, and never cover eyes/mouth/key expression.** Use only
-localized backing that hugs the text (a small rounded plate at ≤~70% black) — never a full-
-width black bar across the frame, never a glassy card. Colors: high-contrast yellow / white /
-black, heavy sans, every big word stroked. Title ≤ ~12 chars; title and the on-image hook must
-not restate each other.
-
-**Mobile self-audit (mandatory).** After compositing, downscale the rendered thumbnail to
-~10% (~168×94) — and also eyeball it at ~25% — `Read` it, and **reject** if the face/text isn't
-instantly legible or any text touches a face. Iterate before the human sees it.
-
-**Always have a sub-agent look at the rendered thumbnail before the human does.** Spawn a
-vision sub-agent that FAILs the image if any glyph/stroke/shadow touches the subject's
-face/eyes/mouth or the hero object, or if text is illegible / runs off-frame; it returns a
-concrete fix (new `position`/`align`). Re-render and re-check until it passes. (For tricky
-placement, first ask a sub-agent where the subject sits and which region is empty, then render
-into that region.) This caught a title printed across the David statue and across a bear — the
-first poster pass *looked* fine to me; the reviewer caught it. Produce **2–3 variants by design** (e.g. face-hero vs
-landmark-hero, or different hook) so they're ready to drop into YouTube's native Test & Compare.
-
-**Export per platform (always, for the chosen design).** YouTube and Bilibili want different
-aspects, so every final thumbnail becomes two files via `src/thumbnail_generator/export.py`:
-```bash
-./venv/bin/python -c "import sys; sys.path.insert(0,'.'); from src.thumbnail_generator.export import export_for_platforms as e; print(e('<abs thumbnail.jpg>', '<abs 02 - Export/thumbnail>', 'thumbnail'))"
-```
-→ `thumbnail_youtube.jpg` (1280×720, JPEG stepped down to ≤1.9 MB) and `thumbnail_bilibili.jpg`
-(1280×800 16:10, ≤4.8 MB; default `bilibili_mode="pad"` extends top/bottom with a blurred edge so
-no text is cropped; `"crop"` centre-crops the sides instead). Specs (checked 2026-09):
-| | YouTube | Bilibili 封面 |
-|---|---|---|
-| Aspect / size | 16:9; min width 640 (up to 3840×2160 accepted) | **16:10**; recommended ≥1146×717, min 960×600 |
-| Max file | **2 MB via mobile app**; 50 MB desktop Studio & Data API | 5 MB |
-| Formats | JPG, PNG | JPEG, PNG |
-
-Sources: [YouTube Help 72431](https://support.google.com/youtube/answer/72431),
-[Data API thumbnails.set](https://developers.google.com/youtube/v3/docs/thumbnails/set), Bilibili
-Open Platform 封面上传 spec (mirrored at [bilibili.apifox.cn](https://bilibili.apifox.cn/api-23705555);
-the official help center has no public cover page). Third-party/creator guides only: some B站 feeds
-show a **4:3 centre crop** and every card overlays duration (bottom-right) and play/弹幕 counts
-(bottom-left) — so keep the title inside the central 4:3 zone and off the bottom ~15% corners.
-
 ## Step 4 — Metadata in the channel's OWN style
 
-**Titles from the 2026-11-09 studies:** a famous, searchable place plus one concrete point (a number, a question, a time, an identity view like 「大陆人第一次…」 or an event word). Numbers held up in both studies (Chinese: more in outliers on 13 channels, fewer on 3; English 52% vs 34%). 「第一次 / 最 / 竟然 / 攻略」 alone did nothing; facts beat adjectives; never hide the place for suspense. Generic list titles for big cities were the worst performers. Every episode stands alone (no Part numbers). Later parts of a series average ~0.58× of the first, so the **first episode of a trip gets the strongest packaging**.
+**Titles: the default since 2026-12-30.** These rules win over the example patterns further down.
+- **The first half has the place + one concrete thing that happened.** A stranger who has seen no other episode gets it. Put the famous, searchable name first and never hide the place for suspense.
+- **A real number when there is one:** how many, how long, how old, what it cost. It matches the video exactly.
+- **A contrast when there is one:** what we expected, what we got (「以为是街边小店，进去坐了300人」).
+- **Say what we did**, not 「某地游记」 and not a list of sights.
+- 20–32 characters on YouTube, spoken Chinese, clear on one reading. Bilibili stays shorter (below).
+- Title and cover text are two different facts that support each other. A question is fine in a title when the video answers it, never on the cover.
+- **Not:** 第几天, 第几集, Part numbers; 惊喜连连, 震惊, 谁懂啊, 勇闯, 揭秘; keyword piles; anything the video doesn't show or that isn't verified; 「没有定论」「查不到」.
+- **Why:** in 1,309 titles from 15 Chinese travel and food channels (2026-12-30), each channel's top quarter by views against its bottom quarter: a specific number 42% vs 27%, a price 11% vs 5%, a contrast such as 「没想到」 12% vs 6%, 「最 / 第一 / 唯一」 25% vs 16%. This is correlation, from channels larger than ours. In the 2026-11-09 studies 「第一次 / 最 / 竟然 / 攻略」 alone did nothing, so use such a word only when it states a fact.
+- Later parts of a series average ~0.58× of the first, so the **first episode of a trip gets the strongest packaging**.
 
 **Packaging rules from research (2026-10-01, our data + platform guidance):**
 - **Package the topic before editing.** One famous, nameable thing per episode. Topic choice explains far more than styling does.
 - **Bilibili title** (creator approved short titles, 2026-10-01; applies to every episode not yet uploaded)
   - Bilibili's official guidance: ≤18 characters, ideally 10–15.
-  - Lead with a question, a number or a named highlight.
+  - Lead with a number, a contrast or a named highlight.
   - No English suffix and no long list titles. Our 84–88 list titles had about 0.2% cover/title CTR against a peer median of about 1.8%.
-- **YouTube title:** the famous searchable name first, then one hook. The two platforms get *different* titles.
-- **Bilibili cover**
-  - ≤6 core characters, one font, ≤2 colours.
-  - Nothing in the bottom strip (the play-count and duration overlays sit there), no border, don't cover the subject.
-- **YouTube thumbnail:** one subject plus two short lines.
-- **Title type (creator, 2026-10-01).**
-  - Use: clean heavy type with a thin dark stroke (about 1.2–1.5% of the height) and a soft halo, in white with one yellow accent word. This is the treatment of 94 G and 92/93 G.
-  - Never: the thick white "sticker" double outline, which he called "太丑了、太粗了". Never: fills that close up the glyph counters.
-- **"Editorial" challenger style (creator's reference channel, 2026-10-03):** a bright destination hero, people from behind, one big clean place name (PingFang SC Semibold, white, no stroke, soft shadow), a small wide-tracked English line, and an optional script descriptor. The hero may be a seamless 2–3 panel collage. Offer it as the A/B challenger next to the usual style; adopt it only if tests favour it. Notes: `sessions/research/2026-10-03/daleh.md` (local).
-- **Retouch every hero frame first (creator, 2026-10-03: 「以后封面图你也记得修图先」).** Run the base photo through `src.thumbnail_generator.retouch.retouch(img, "natural")` before adding any text. It lifts the shadows, recovers the highlights, adds clarity, dehazes, adds vibrance, deepens the sky, applies a warm/teal tone and a soft vignette. "natural" is the creator's pick over "vivid". Show a before/after when it's a new kind of shot.
-- **Obscure place names are bilingual (creator, 2026-10-03).** When a place name means nothing to Chinese viewers (Adirondacks, Indian Head), set the English name large and add a Chinese line underneath that says what it is (「印第安头 · 纽约州徒步」). Famous names (约书亚树, 圣地亚哥) can stay Chinese-only. The creator's favourite so far is ep 97 `G1`: the editorial style, a single retouched landscape, big wide-tracked "INDIAN HEAD" in Futura Bold, and the Chinese line in PingFang SC Semibold. He disliked a back-view hiker shot and found the split day/night collage odd.
-- **Every cover needs motion (creator, 2026-10-15, ep 106: 「以后的那些封面图也需要有动感」).** Clean grids and equal panels read as 「太规整」; white frames or gutters are 「很难看」. What he loved (106 M7): one hero photo (the landmark, title on its sky) with the episode's other main places on **diagonal seams**, plus one element **breaking a seam** (a dancer cut out with rembg so the skirt swings across into the hero photo). Seams are a hairline dark line, never white. The cover must show the day's several places when the video does: a single-place cover confuses viewers who then get places B, C, D. Rules learned:
-  - Use only frames from shots that are in the cut (a critic caught a mariachi frame that was not in the video).
-  - Upscaling a small subject 3× looks soft; a motion-blur trail reads as a smear. Real motion (a swirling skirt, a diagonal, a cut-out crossing a seam) beats fake effects.
-  - No sticker rings or drop-shadow medallions; keep the photos retouched "natural".
-  - Process that worked: two designers with different briefs (an editorial art director "小A" and an energy/CTR designer "小D") each draft 2, then critique each other's at 168/320 px; the director shows the creator the top 4 side by side.
-  - Keep a single-landmark editorial cover as the A/B control.
-  - No bargain words on covers (免费、便宜、只要…元): 「这样掉价」 (creator, 2026-10-15, 107 H1). Name the place instead.
-  - Reference: 106 `thumbnail/multi/multi.py` (M4–M7), `multi/BRAINSTORM.md`, `multi/CRITIQUE.md` (episode folder).
-- **Thumbnail review is mandatory and strict.** A separate reviewer subagent, not the one who made the thumbnail:
-  - compares each option side by side with the creator-picked references (94 G, 93 G, 92 G, 88 E in `sessions/archive/*/thumbnail/`);
-  - zooms to 100% on the title to check stroke weight and open counters (画, 最, 贵);
-  - checks the phone sizes (320 px / 168 px);
-  - checks the Bilibili 16:10 version separately: a card must not cover the subject, and dropping it is fine.
-  - Anything that looks heavier or uglier than the references fails, whatever its score.
-- **The cover moment appears in the first seconds of the video,** so the click is reaffirmed (see the edit skill, 2b+).
+- **The two platforms get *different* titles.**
 - **Test & Compare**
   - Picks its winner by watch-time share.
   - At our view counts most tests end inconclusive. Prefer concept-level variants, and test evergreen videos.
@@ -344,15 +241,15 @@ PY
 ```
 
 Reuse what you see. **Example channel** (Chinese-first bilingual travel) patterns:
-- **Titles** — Chinese-first; a curiosity hook (`…有多震撼?` / `…值得吗?`) or a
-  `[地点]+攻略/一日游+完整版/必看` guide format, English proper nouns kept inline. Power words:
-  攻略, 完整版, 必看, 震撼, 实拍, 深度.
+- **Titles** — Chinese-first, written by the title rules at the top of this step; English goes in the localization.
 - **Tags** — ~12, mixed Chinese + English, proper nouns first then generic.
 - **Description** — first line 3–5 hashtags, then a hook, a `你好！欢迎…` intro, then a 📍
   route list with 1️⃣2️⃣ markers. Preserve music credits / links. Note if it continues a series.
   If the episode has a route map, end the description with the line `地图数据 © OpenStreetMap contributors`. The map itself carries no credit (creator, 2026-10-20).
 
-**Goal = max discoverability.** Draft **3 options** (engaging / informative / curiosity), each
+**Viewer pass on the description, every video (creator, 2026-10-22):** 「以后你也要有这种观众小弟的来回来搞这个 YouTube 简介」. Before upload, a viewer sub-agent reads the title, the first 2 lines shown before 展开, the full description, chapters, tags and the pinned comment, the way a real viewer below the video would. It returns concrete rewrites: a hook in the first line, where to start watching, a one-line channel intro, cuts to anything redundant, AI-sounding or internal, B站 adaptations (no clickable links; tags), and a pinned question a new viewer can actually answer. You decide what to apply and show him the result. First run: 123 (moved the date out of line 1, deleted an internal note that leaked unlisted playlist IDs).
+
+**Goal = max discoverability.** Draft **3 options** built on different facts of the episode, each
 with `title`, bilingual `description` (Chinese with keywords up front, `---`, then English),
 `tags` (8–12 mixed), `hashtags` (3–5). Keep the title hook and the thumbnail text **distinct**
 (curiosity gap), not repetitive. Write the working draft to `02 - Export/proposals.md`.
@@ -363,8 +260,8 @@ critic in Step 5 flags them (Deedy Das, "Opus video workflow", LinkedIn 2026-09:
 ## Step 5 — Critique with sub-agents
 
 Before the human sees anything, **propose then adversarially improve**. Spawn sub-agent critics:
-- a **CTR critic** — attacks the thumbnail + title packaging (legible at mobile scale? face
-  expression? hook strong? text/title redundant?).
+- a **CTR critic** — attacks the cover + title packaging (big words legible at 168 px? one concrete
+  thing? natural faces? do cover and title repeat each other?).
 - an **SEO / accuracy critic** — attacks discoverability and correctness (keywords up front?
   proper nouns spelled right vs the glossary? tags on-channel? claims match the footage?).
 
@@ -518,7 +415,7 @@ and concrete (`01:32 Ca'd'Zan 海景豪宅`). A wrong timestamp is worse than no
 
 **A/B Test & Compare** — YouTube's native title/thumbnail test is **Studio-desktop only, not in
 the API, and not available on private videos**. You can't trigger it programmatically. So
-**produce 2–3 finished thumbnail variants + 2–3 title options** per video (done in Steps 3–4)
+**keep 2–3 finished covers (different photos, same lettering) + 2–3 title options** per video (done in Steps 3–4)
 and hand them off for the human to load into Studio → video → ⋮ → Test & compare once the video
 is public. Feed the winner back into the Step 8 packaging log.
 

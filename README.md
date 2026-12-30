@@ -49,7 +49,7 @@ git config core.hooksPath .githooks          # block commits with personal info 
 | Watch | `src.editor.scan`, `src.editor.transcribe` (Qwen3-ASR), `captions_clean` |
 | Edit + QA | `edl.json` → `src.editor.render`; reviewer sub-agents, `xcheck`, audience panel |
 | 审片 | 审片.app (素材 / 成片 / Shorts tabs, chat, questions) |
-| Covers + titles | `src/thumbnail_generator/`, `scripts/feed_sim.py`, `title_check`; picked in the 封面 / 标题 tabs |
+| Covers + titles | `scripts/make_cover.py`, `scripts/feed_sim.py`, `title_check`; picked in the 封面 / 标题 tabs |
 | Publish | YouTube + captions + localization, Bilibili + 合集, Shorts (P1–P13) |
 | Follow-ups | `episode_audit.py`, `post_publish_followups.py`, `cleanup_previews.py` |
 
@@ -66,6 +66,7 @@ Run from the repo root with `./venv/bin/python`.
 | `-m src.editor.render "<project>" --preview\|--final` | 1080p preview / 4K master |
 | `-m src.editor.lint "<project>"` | Pre-render EDL checks |
 | `-m src.editor.chat "<project>" watch\|reply "…"` | Listen to / answer the review chat |
+| `scripts/make_cover.py --photo … --big … --out …` | Cover in the default style: 4 sizes, face check, `covers.json` |
 | `scripts/make_short.py <spec.json>` | Vertical Short |
 | `scripts/episode_audit.py <ep>\|--all` | Publish audit after every upload chain |
 | `scripts/post_publish_followups.py --due` | Pinned comment, Shorts Related video |
@@ -79,7 +80,7 @@ Run from the repo root with `./venv/bin/python`.
 .claude/skills/   edit-video-chat (SKILL, LESSONS, audience panel) · publish-video-chat · grow-channel
 app/              审片.app (Swift shell; backend in src/editor/app_server.py)
 src/editor/       EDL, ASR, render, overlays, review pages, chat, questions, checkpoints, QA tools
-src/thumbnail_generator/  retouch, editorial / layered covers, export
+src/thumbnail_generator/  retouch, default slanted cover lettering, older cover styles, export
 src/uploader/ src/auth/ src/youtube_client/ src/analytics/   YouTube API
 scripts/          Shorts, publish, Bilibili, growth, dashboards, cards, tests
 templates/        project skeleton, director briefs
@@ -104,4 +105,4 @@ for t in scripts/test_*.py; do ./venv/bin/python "$t" || echo "FAIL $t"; done
 
 Read [`AGENT_WORKFLOW.md`](AGENT_WORKFLOW.md), [`CLAUDE.md`](CLAUDE.md), then the skill and its
 [`LESSONS.md`](.claude/skills/edit-video-chat/LESSONS.md). Every creator correction becomes a lesson; every episode
-tries one new technique. License: MIT.
+tries one new technique. License: MIT. Smiley Sans 得意黑 in `assets/fonts/` is under the SIL Open Font License 1.1 (`SmileySans-OFL.txt`).

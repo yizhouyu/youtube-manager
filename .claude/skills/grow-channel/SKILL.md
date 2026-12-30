@@ -45,7 +45,7 @@ logs in a **private, gitignored** folder (e.g. `sessions/growth/`), never in thi
 
 ## Per-upload checklist (in addition to the publish skill)
 
-- **Title**: the important words first. Pick a lane on purpose [S9][S10]:
+- **Title**: follow the title rules in the publish skill, Step 4; the important words come first. Pick a lane on purpose [S9][S10]:
   - *Searchable*: `<place> + <query word> + <specific payoff>`. For Chinese travel this
     means words people actually type: `攻略 / 一日游 / 自驾 / 必去 / 怎么玩 / 值得吗`, the
     standard Chinese place name, and optionally the English name.
@@ -53,8 +53,8 @@ logs in a **private, gitignored** folder (e.g. `sessions/growth/`), never in thi
     it off). Use it for Browse and Suggested traffic.
   - Keep it accurate and short enough that the first ~20 Chinese characters carry the hook.
     No all-caps or emoji spam.
-- **Thumbnail**: one focal subject, big readable text (≤6 CJK chars), and it must read at
-  phone size. Of the best-performing videos, 90% use custom thumbnails. [S9]
+- **Thumbnail**: one full photo and one concrete line of about 2–8 CJK chars that reads at
+  phone size (publish skill, Step 3). Of the best-performing videos, 90% use custom thumbnails. [S9]
 - **Judge the cover at Suggested size (2026-11-19).** Most long-video impressions come from Suggested, where click-through is lowest. Look at the cover at ~168 px wide next to a typical travel video: one clear subject, a few big characters. The title's first ~15 characters must carry the hook. When comparing click-through between videos, use the same days-since-publish window and traffic source.
 - **Test & Compare**: upload 2–3 *meaningfully different* options (a title, a thumbnail, or
   both). The winner is chosen by **watch-time share**, not CTR. A test takes days to 2 weeks.
