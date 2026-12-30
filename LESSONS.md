@@ -84,3 +84,17 @@ Rules:
 
 ## B站 dtime must equal the YouTube slot, date included (2026-11-08)
 09:00 ET (EST) is 22:00 Beijing on the same calendar date. Codex wrote `bili_at: "…11-16T22:00:00+08:00"` for a YouTube slot of 11-15 14:00Z, so B站 ran a day late on 120–122. Set `bili_at` only when the creator asks for a different time. Otherwise derive it from `long_at`, and print both in ET before uploading.
+
+## Mixed cameras: check the range tag and the black level (2026-12-30)
+Phone clips are often full range (`yuvj420p`, `color_range=pc`); action cameras are limited range. The renderer now converts phone clips first (`render.py is_full_range`). Before that, a film that opened on a phone shot was tagged full range, and every camera shot looked grey.
+- Quick check on any preview: `ffprobe … stream=pix_fmt,color_range` must say `yuv420p,tv`, and a night frame's darkest pixels should look black, not grey.
+- Previews rendered before this fix that contain phone clips are worth a re-render.
+
+## Photos as shots (2026-12-30)
+Card shots get no captions, tags or picture-in-picture. When narration or a tag runs over a photo, bake the photo into a static clip and use that as a normal shot: the subtitles then draw, and `zoom` works.
+
+## Night-walk and rescue-centre episodes (2026-12-30)
+- **Dark footage:** when people talk but the animal can't be seen, keep their sound and cover the picture with a phone close-up of that animal. Look for every stretch of 4 s or more with no animal on screen.
+- **Night to day:** a torch circle that wanders, stops on an animal and opens into daylight joins the two halves without a title card.
+- **Resident tags:** a small name + species + one-line reason ("why it can't go back") carries each story, so the narration doesn't need to repeat it.
+- **Loudness of animal calls:** read the per-second loudness and match it to the shot id before changing a gain. Two neighbouring shots of the same howl were 15 LU apart, and the first fix turned down the wrong one.
