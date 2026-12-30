@@ -1379,6 +1379,10 @@ def music_bed(edl, total, workdir, out_wav):
               "-t", f"{total:.3f}", out_wav])
         return False
     args, chain, labels = [], [], []
+    # a silent input over the whole length: amix starts at its earliest input, so a first section that begins
+    # after 0 s slid the whole bed earlier by that much (beats missed, silent ending; ep 139)
+    chain.append(f"anullsrc=r={SR}:cl=stereo,aformat=sample_fmts=fltp:channel_layouts=stereo,atrim=0:{total:.3f}[m00]")
+    labels.append("[m00]")
     for k, (path, t0, t1, entry) in enumerate(secs):
         # one shared xf window before each section start: the incoming track fades in over
         # [start - xf, start] while the outgoing one fades out over the same window, equal-power
