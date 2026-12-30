@@ -96,6 +96,7 @@ def check(edl):
             errors.append(f"voiceover {v.get('file')}: start shot {v.get('start')!r} not in the EDL")
     warns += audio_pacing(edl)
     warns += diary_text(edl)
+    warns += text_on_cards(edl)
     if edl.get("style") in PACE:
         warns += pace(edl)[1] + beat_cuts(edl)
     e2, w2 = onscreen_text(edl)
@@ -321,6 +322,24 @@ def beat_cuts(edl):
         return [f"beat grid not checked: {e}"]
     return [f"{sid}: the cut at {_ts(t)} is {f:.0f} frames after the beat (run src.editor.montage)"
             for sid, t, f in rows if f >= 1]
+
+
+def text_on_cards(edl):
+    """Diary text that runs over a card shot: `_render_card` draws neither diary nor captions, so the words vanish
+    without an error (142). Use a clip made from the photo instead of a card."""
+    warns = []
+    rows, _total = E.timeline(edl)
+    starts = {s.get("id"): st for s, st in rows}
+    for d in edl.get("diary", []):
+        if d.get("start") not in starts:
+            continue
+        t0 = starts[d["start"]] + float(d.get("at", 0))
+        t1 = t0 + float(d["dur"])
+        for s, st in rows:
+            if s.get("card") and min(t1, st + E.shot_dur(s)) - max(t0, st) > 0.1:
+                warns.append(f"diary 「{_q(d['text'].splitlines()[0], 14)}」 at {_ts(t0)} runs over card {s['id']}: cards "
+                             "draw no diary or captions; make the photo a short clip")
+    return warns
 
 
 def diary_text(edl):
