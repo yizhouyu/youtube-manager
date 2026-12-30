@@ -377,6 +377,11 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
     the same animal: write a wav on the scope clip's own timeline and set it as `audio_src`. Check that the words and the part match.
   - Crops need source pixels: a 1080×1920 clip survives a full-width crop, a 478×850 messenger copy does not (keep it as a pillarbox).
   - Look at the sheet, not the transcript: 28 s of "look, there" over leaves read fine as text and was dead on screen.
+- **Narration never talks about the research (2026-12-30).** No "there is no agreed answer", "in the records we could find", "nobody can say".
+  Tell what people say as what people say, put the sourced fact next to it, and word it so it claims no link ("another small plane also…").
+  Gaps in the research go in the handoff.
+- **A messenger-size portrait clip between full-frame shots needs the blurred fill, not black sides.** Black sides are for round
+  scope footage, where the frame is already black.
 - **Phone photos and videos earn their place.** Test each one: would the film be worse without it? Cut the rest. Portrait stills on
   blurred sides are the first to go; crop to full width when the subject fits.
 - **Card shots (`card.image`) silently draw no `pip`, no `subs` and little sound**, so a tally card or a note attached to a
