@@ -940,7 +940,10 @@ html.noside:not(.native) .top{padding-left:52px}
 .views{flex:1;min-height:0;position:relative}
 .view{position:absolute;inset:0;display:none;flex-direction:column}
 .view.on{display:flex}
-.view iframe{flex:1;border:0;width:100%;min-height:0;background:var(--bg)}
+.view iframe{flex:1;border:0;width:100%;min-height:0;background:var(--bg);position:relative}
+/* until an episode page has loaded the iframe is see-through, so 「正在打开…」 shows instead of a blank pane (12/30) */
+.view iframe:not([data-ready]){background:transparent}
+.view .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:var(--fs-md);pointer-events:none}
 .empty{margin:auto;color:var(--text-3);font-size:var(--fs-md);text-align:center;line-height:2}
 /* 选这个 strip under the cover / title / Shorts page: a sheet, rows without boxes */
 /* 封面 (creator 11/10): only the candidates, big; the chosen one marked; sizes + notes behind ⋯ */
@@ -951,11 +954,12 @@ html.noside:not(.native) .top{padding-left:52px}
 .cv img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
 .cv.on{border-color:var(--st-pass);box-shadow:0 0 0 3px var(--st-pass-bg)}
 .cv .badge{position:absolute;top:10px;left:10px;background:var(--st-pass);color:#fff;font-size:var(--fs-xs);font-weight:600;padding:3px 10px;border-radius:999px}
-.cv .row .rec{flex:none;background:var(--surface-3);color:var(--text-2);font-size:var(--fs-xs);font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cv .row .rec{align-self:flex-start;max-width:100%;box-sizing:border-box;background:var(--surface-3);color:var(--text-2);font-size:var(--fs-xs);font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv .row .rec.pick1{background:var(--accent);color:#fff}
 .cv .row{display:flex;align-items:center;gap:var(--sp-2);padding:10px 12px}
-.cv .row b{flex:1;min-width:0;font-size:var(--fs);line-height:1.4;font-weight:600;overflow:hidden;
-  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:break-word}
+/* number + title first and never cut; the tag on its own line under it, cut if long (creator 12/30) */
+.cv .row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cv .row b{font-size:var(--fs);line-height:1.4;font-weight:600;word-break:break-word}
 .cv .row .more{width:30px;padding:0;font-size:18px;line-height:28px}
 .cv.on .row .pk{color:var(--st-pass)}
 .cdet{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
@@ -1084,8 +1088,8 @@ const dirtyPages=()=>Object.values(ACTS).some(a=>(a.acts||[]).some(b=>b.dirty));
 async function openEp(p){
   if(EP&&p!==EP.path&&!opening&&dirtyPages()&&!confirm('成片里有修改还没保存，换一期会丢掉这些修改。\n还是要换吗？'))return;
   wantOpen=p;LOCALCUR=null;document.querySelectorAll('.ep').forEach(e=>e.classList.toggle('on',e.dataset.p===p));
-  $('ttl').innerHTML='<i>启动中…</i>';$('tmeta').textContent='';$('tabs').innerHTML='';$('pacts').innerHTML='';$('approve').hidden=true;$('rawok').hidden=true;$('note').style.display='none';
-  $('views').innerHTML='<div class="view on" id="v-none"><div class="empty">启动中…</div></div>';EP=null;cur=null;ACTS={};
+  $('ttl').innerHTML='<i>正在打开…</i>';$('tmeta').textContent='';$('tabs').innerHTML='';$('pacts').innerHTML='';$('approve').hidden=true;$('rawok').hidden=true;$('note').style.display='none';
+  $('views').innerHTML='<div class="view on" id="v-none"><div class="empty">正在打开…</div></div>';EP=null;cur=null;ACTS={};
   if(opening)return;opening=true;let j;
   try{while(wantOpen){const q=wantOpen;wantOpen=null;j=await post('/api/open',{path:q}).catch(()=>null);
     if(!wantOpen&&!LOCALCUR){if(j)showEp(j);else{$('ttl').innerHTML='';$('views').innerHTML='<div class="view on" id="v-none"><div class="empty">这一期打不开（日志在 ~/Library/Logs/审片/）</div></div>'}}}}
@@ -1098,7 +1102,7 @@ function showEp(j){EP=j;cur=null;ACTS={};TIME={};acts();
   const has={cover:j.tabs.cover||j.covers.length,raw:j.tabs.raw,cut:j.tabs.cut,final:j.tabs.final,shorts:j.tabs.shorts,titles:true};
   $('tabs').innerHTML=TABS.map(([k,n],i)=>has[k]?`<button data-k="${k}" title="⌘${i+1}">${n}</button>`:'').join('');
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.k));
-  $('views').innerHTML=TABS.map(([k])=>has[k]?`<div class="view" id="v-${k}">${k==='cover'&&j.covers.length?'<div class="cgrid" id="cgrid"></div>':j.tabs[k]?`<iframe data-src="${esc(j.tabs[k])}" allow="fullscreen; autoplay"></iframe>`:`<div class="empty">${k==='titles'?'还没选封面，选好后这里会把封面和候选标题放进首页里比较':'这一期还没有这个页面，下面可以直接选'}</div>`}${k==='shorts'||k==='final'?'':`<div class="strip" id="s-${k}"></div>`}</div>`:'').join('')
+  $('views').innerHTML=TABS.map(([k])=>has[k]?`<div class="view" id="v-${k}">${k==='cover'&&j.covers.length?'<div class="cgrid" id="cgrid"></div>':j.tabs[k]?`<div class="ld">正在打开…</div><iframe data-src="${esc(j.tabs[k])}" allow="fullscreen; autoplay"></iframe>`:`<div class="empty">${k==='titles'?'还没选封面，选好后这里会把封面和候选标题放进首页里比较':'这一期还没有这个页面，下面可以直接选'}</div>`}${k==='shorts'||k==='final'?'':`<div class="strip" id="s-${k}"></div>`}</div>`:'').join('')
     +'<div class="view" id="v-none"><div class="empty">这一期没有能打开的页面</div></div>';
   strips();list();
   // once there is a preview the work is reviewing the cut, so open on 成片 (creator 11/11); before that, 素材
@@ -1140,9 +1144,9 @@ function coverGrid(){const g=$('cgrid');if(!g)return;const P=EP.picks||{};
   g.innerHTML=EP.covers.map((c,i)=>{const on=P.cover===c.id;
     // the agent's recommendation is marked on the card itself (creator 11/11: 「要标出哪个是你推荐的」)
     // every tag is shown (保留 etc. too, 12/30); 推荐 in the accent colour
-    const t=c.tag||'',rec=t?`<span class="rec${/推荐/.test(t)&&!/挑战|A\/B/.test(t)?' pick1':''}">${esc(/挑战|A\/B/.test(t)?'A/B 备选':t)}</span>`:'';
+    const t=c.tag||'',rec=t?`<span class="rec${/推荐/.test(t)&&!/挑战|A\/B/.test(t)?' pick1':''}" title="${esc(t)}">${esc(/挑战|A\/B/.test(t)?'A/B 备选':t)}</span>`:'';
     return `<div class="cv${on?' on':''}">${on?'<span class="badge">✓ 已选</span>':''}${c.img?`<img src="${esc(c.img)}" alt="" data-i="${i}">`:''}
-      <div class="row">${rec}<b title="${esc(c.title)}">${esc(c.title)}</b><button class="more" data-i="${i}" title="手机首页 / 侧栏 / B站 和说明">⋯</button>
+      <div class="row"><div class="tx"><b>${esc(c.title)}</b>${rec}</div><button class="more" data-i="${i}" title="手机首页 / 侧栏 / B站 和说明">⋯</button>
       <button class="pk" data-t="cover" data-c="${esc(c.id)}" data-u="${on?1:''}">${on?'已选 · 撤销':'选这个'}</button></div></div>`}).join('');
   g.querySelectorAll('.more,img').forEach(b=>b.onclick=()=>coverDetail(EP.covers[+b.dataset.i]));
   g.querySelectorAll('.pk').forEach(b=>b.onclick=()=>doPick(b.dataset.t,b.dataset.c,!!b.dataset.u))}

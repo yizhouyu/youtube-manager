@@ -162,8 +162,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
         web.uiDelegate = self
         web.navigationDelegate = self
         // keep rendering while covered / off screen (background mode, screenshots of a window he doesn't see)
+        // also for the first 30 s of a normal start: a page that loads while covered (he switched away, the screen is
+        // locked, macOS kept the app inactive) still loads and paints instead of being suspended half-way (12/30)
         let occl = Selector(("_setWindowOcclusionDetectionEnabled:"))
-        if background && web.responds(to: occl) { web.perform(occl, with: nil) }   // nil = NO
+        if web.responds(to: occl) { web.perform(occl, with: nil) }   // nil = NO
+        if !background {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in
+                guard let self = self, !self.background, self.web.responds(to: occl) else { return }
+                self.web.perform(occl, with: NSNumber(value: true))
+            }
+        }
         web.allowsMagnification = false
         if #available(macOS 13.3, *) { web.isInspectable = true }
 
@@ -191,16 +199,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             dragW,
             drag.topAnchor.constraint(equalTo: root.topAnchor), drag.heightAnchor.constraint(equalToConstant: Theme.toolbarHeight),
         ])
-        web.loadHTMLString("<html style='font:13px -apple-system;color:#86868b'><body style='display:grid;place-items:center;height:90vh;background:transparent'>启动中…</body></html>", baseURL: nil)
+        web.loadHTMLString("<html style='font:13px -apple-system;color:#86868b'><body style='display:grid;place-items:center;height:90vh;background:transparent'>正在打开…</body></html>", baseURL: nil)
         if background {   // below every normal window, on every Space, clicks pass through: he never sees or hits it
             window.ignoresMouseEvents = true
             window.level = NSWindow.Level(rawValue: NSWindow.Level.normal.rawValue - 1)
             window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
             window.orderFrontRegardless()
         } else {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            bringForward()
         }
+    }
+
+    /// Front window even when macOS refuses to activate the app. Since macOS 14 activation is cooperative: an app
+    /// started by `open -a` from an agent's terminal, or while he types elsewhere / the Mac is busy, may stay
+    /// inactive, and then makeKeyAndOrderFront leaves the window behind his windows. A covered WKWebView doesn't paint
+    /// and its page gets suspended, so the window showed only the sidebar for ~40 s (12/30, 140 cover tab, load ~30).
+    /// orderFrontRegardless puts it on top without taking his keyboard; the first click makes the app active.
+    func bringForward() {
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+        if #available(macOS 14.0, *) { NSApp.activate() } else { NSApp.activate(ignoringOtherApps: true) }
     }
 
     // MARK: python server
@@ -234,7 +252,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             web.load(URLRequest(url: u.url!))
             return
         }
-        if tries > 200 || !(server?.isRunning ?? false) { fail("后台没有启动起来，日志在 ~/Library/Logs/审片/app.log"); return }
+        // 90 s: python can take that long to start when the Mac is busy (was 20 s)
+        if tries > 900 || !(server?.isRunning ?? false) { fail("后台没有启动起来，日志在 ~/Library/Logs/审片/app.log"); return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { self.waitForPort(tries: tries + 1) }
     }
 
@@ -308,8 +327,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKSc
             window.setFrameAutosaveName("ShenpianMain")
             _ = window.setFrameUsingName("ShenpianMain")
         }
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        bringForward()
     }
 
     /// Quit only when nothing is unsaved (an agent never gets the 「不保存，退出」 dialog).
