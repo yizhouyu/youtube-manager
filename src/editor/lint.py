@@ -156,6 +156,32 @@ def _dur(path):
         return 0.0
 
 
+def video_dur(path):
+    """Length of the picture stream (s); 0 when unknown."""
+    try:
+        p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration",
+                            "-of", "csv=p=0", path], capture_output=True, text=True, timeout=30)
+        return float(p.stdout.strip().split("\n")[0].strip(",") or 0)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return 0.0
+
+
+def past_clip_end(edl, slack=0.034):
+    """Errors for shots whose `out` lies after the clip's last frame: the segment comes out short while the
+    sound keeps its full length, so every later shot drifts (26-min cut: 23 such shots = 5.7 s off at the end)."""
+    out, seen = [], {}
+    for s in E.active_shots(edl):
+        if not s.get("clip"):
+            continue
+        path = E.clip_path(edl, s["clip"])
+        if path not in seen:
+            seen[path] = video_dur(path) if os.path.exists(path) else 0.0
+        if seen[path] and s["out"] > seen[path] + slack:
+            out.append(f"{s.get('id', '?')}: out {s['out']} is after the end of {s['clip']} ({seen[path]:.2f} s): "
+                       "picture and sound drift apart from here on")
+    return out
+
+
 def _ts(t):
     return f"{int(t // 60)}:{t % 60:04.1f}"
 
@@ -535,6 +561,7 @@ def main():
         sys.exit('usage: python -m src.editor.lint "<project>"')
     edl = E.load(sys.argv[1])
     errors, warns = check(edl)
+    errors += past_clip_end(edl)
     st, _w = pace(edl)
     if st:
         print(f"pace   {st['n']} pictures in {_ts(st['total'])}: median {st['median']:.2f} s, mean {st['mean']:.2f} s, "

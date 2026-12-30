@@ -29,6 +29,17 @@ class AudioLint(unittest.TestCase):
     def tearDown(self):
         self.td.cleanup()
 
+    def test_out_after_clip_end_is_an_error(self):
+        raw = os.path.join(self.proj, "01 - Unedited")
+        os.makedirs(raw)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=s=64x36:r=30:d=2",
+                        os.path.join(raw, "a.mp4")], check=True)
+        shot = {"id": "s1", "clip": "a", "in": 0, "out": 2.0}
+        edl = {"project": self.proj, "source_dir": "01 - Unedited", "shots": [shot]}
+        self.assertEqual(L.past_clip_end(edl), [])
+        shot["out"] = 2.6
+        self.assertEqual(len(L.past_clip_end(edl)), 1)
+
     def edl(self, shots, **kw):
         return dict({"project": self.proj, "shots": shots}, **kw)
 

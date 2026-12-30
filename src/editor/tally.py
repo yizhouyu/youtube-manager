@@ -16,7 +16,9 @@ from the first arrival to the end of the section.
     ./venv/bin/python -m src.editor.tally <spec.json> [--stills]
 spec: {"title": "动物图鉴", "out_dir": "cards/tally" (relative to the spec file), "size": [3840, 2160],
        "items": [{"cn": "鸵鸟", "en": "Ostrich", "image": "crops/ostrich.jpg", "fact": "..."}, ...],
-       "grid": {"title": "...", "sub": "..."}, "add_dur": 4.0}
+       "grid": {"title": "...", "sub": "..."}, "add_dur": 4.0,
+       "hide_total": true}   (no "k/n" and no empty dots before the recap grid: "how many will we meet?"
+       must not be answered by the first card)
 Images are square-ish crops (the module centre-crops them to a circle).
 """
 import argparse
@@ -78,6 +80,7 @@ class Tally:
         self.items = spec["items"]
         self.n = len(self.items)
         self.title = spec.get("title", "图鉴")
+        self.hide_total = bool(spec.get("hide_total"))   # the final count is the video's open question
         self.heavy = font_path("heavy")
         self.sans = font_path("sans")
         self._photos = {}
@@ -105,7 +108,7 @@ class Tally:
             if i < filled:
                 col = ACCENT if i == highlight else INK
                 d.ellipse([cx - r, y - r, cx + r, y + r], fill=col + (round(255 * a),))
-            else:
+            elif not self.hide_total:
                 d.ellipse([cx - r, y - r, cx + r, y + r], outline=DOT_OFF[:3] + (round(DOT_OFF[3] * a),),
                           width=max(2, round(3 * self.k)))
 
@@ -126,7 +129,7 @@ class Tally:
         lay.alpha_composite(ph, (x + round(h * 0.15), y + round(h * 0.15)))
         tx = x + round(h * 0.15) + pd + round(22 * self.k)
         d.text((tx, y + h * 0.30), f"{self.title}", font=self.F("sans", 48), fill=INK + (round(230 * a),), anchor="lm")
-        d.text((x + w - round(26 * self.k), y + h * 0.30), f"{count}/{self.n}", font=self.F("heavy", 56),
+        d.text((x + w - round(26 * self.k), y + h * 0.30), f"{count}" if self.hide_total else f"{count}/{self.n}", font=self.F("heavy", 56),
                fill=ACCENT + (round(255 * a),), anchor="rm")
         self.dots(d, tx, y + h * 0.72, x + w - round(26 * self.k) - tx, count, a=a)
         im.alpha_composite(lay)
@@ -170,13 +173,16 @@ class Tally:
         if a_txt > 0:
             A = lambda c, f=1.0: c + (round(255 * max(0.0, a_txt) * f),)  # noqa: E731
             tx = x + h * 0.10 + pd + 44 * k
-            d.text((tx, y + h * 0.17), f"No.{i + 1}", font=self.F("heavy", 46), fill=A(ACCENT), anchor="lm")
-            d.text((x + w - 40 * k, y + h * 0.17), f"{self.title} {i + 1}/{self.n}", font=self.F("sans", 40),
+            d.text((tx, y + h * 0.17), f"第 {i + 1} 种" if self.hide_total else f"No.{i + 1}", font=self.F("heavy", 46), fill=A(ACCENT), anchor="lm")
+            d.text((x + w - 40 * k, y + h * 0.17), self.title if self.hide_total else f"{self.title} {i + 1}/{self.n}", font=self.F("sans", 40),
                    fill=A(INK, 0.85), anchor="rm")
             d.text((tx, y + h * 0.40), it["cn"], font=self.F("heavy", 96), fill=A(INK), anchor="lm")
             name_w = d.textlength(it["cn"], font=self.F("heavy", 96))
             if it.get("en"):
-                d.text((tx + name_w + 26 * k, y + h * 0.43), it["en"], font=self.F("sans", 52),
+                es = 52   # shrink a long English name to fit ("Northern Tamandua" ran past the edge, 138)
+                while es > 30 and tx + name_w + 26 * k + d.textlength(it["en"], font=self.F("sans", es)) > x + w - 40 * k:
+                    es -= 2
+                d.text((tx + name_w + 26 * k, y + h * 0.43), it["en"], font=self.F("sans", es),
                        fill=A(INK, 0.85), anchor="lm")
             if it.get("fact"):
                 fs = 56   # shrink to fit the card: a long fact ran past the right edge (ep 110 review)
@@ -204,7 +210,7 @@ class Tally:
         if g.get("sub"):
             d.text((self.W / 2, self.H * 0.175), g["sub"], font=self.F("sans", 60), fill=ACCENT + (round(255 * a0),),
                    anchor="mm")
-        cols = min(6, self.n)
+        cols = min(int(g.get("cols", 6)), self.n)   # e.g. 7 for 19 items (7+7+5, not 6+6+6+1)
         rows = math.ceil(self.n / cols)
         cw, rh = self.W * 0.84 / cols, self.H * 0.70 / rows
         pd = round(min(cw, rh) * 0.66)

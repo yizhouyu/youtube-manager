@@ -370,6 +370,28 @@ concrete; prune ones that the code now enforces. Newest learnings go at the bott
     phrased plainly (「建于1694年」), not as a correction; when a guide/he lists colours or items, a small on-screen
     swatch panel that highlights each one as it is said lands well.
 
+- **Wildlife episodes: the animal must be readable, or the shot goes (2026-12-30).** Treetop animals shot wide are green noise.
+  - Where a guide has a spotting scope, use the phone-through-scope video. Show the round scope view on black for ~4 s, then cut to a
+    full-width crop of the same clip.
+  - When the guide explains a body part (head, tail) while the camera shows a far dot, lay that audio over scope footage of
+    the same animal: write a wav on the scope clip's own timeline and set it as `audio_src`. Check that the words and the part match.
+  - Crops need source pixels: a 1080×1920 clip survives a full-width crop, a 478×850 messenger copy does not (keep it as a pillarbox).
+  - Look at the sheet, not the transcript: 28 s of "look, there" over leaves read fine as text and was dead on screen.
+- **Phone photos and videos earn their place.** Test each one: would the film be worse without it? Cut the rest. Portrait stills on
+  blurred sides are the first to go; crop to full width when the subject fits.
+- **Card shots (`card.image`) silently draw no `pip`, no `subs` and little sound**, so a tally card or a note attached to a
+  still never shows. Bake the still's slow zoom to an mp4 and lay it as a full-frame `under_subs` pip over a live clip with natural sound.
+- **Print a 1-s RMS table of every preview.** It found what frames can't: the hero animal scene 20 dB under the rest, digital
+  silence under muted scope clips, and aircraft and boat engines louder than any voice.
+- **Compare the picture and sound stream lengths of every preview (`ffprobe -show_entries stream=codec_type,duration`); more than
+  0.1 s apart means drift.** On a 26-min cut 23 shots had an `out` past their clip's last frame: each segment came out a few frames
+  short while its sound kept the full length, 5.7 s by the end. Two watch-throughs on frame sheets missed it, because sheets
+  carry picture time only. `lint` now fails on such shots (`past_clip_end`); clamp `out` to the picture stream in the build script.
+- **A running tally must not show its total** ("1/19" and 19 empty dots on the first card answered "how many will we meet?").
+  Use `"hide_total": true` in the tally spec and reveal the number on the recap grid only.
+- **An rms hole belongs to the shot at that time in the sound, not to the one you suspect.** Look the second up in the EDL first:
+  a quiet spot blamed on a muted photo was the denoised tail of the shot before it.
+
 ## Audio & music
 
 - YouTube Audio Library "no attribution required" tracks are the only claim-safe music. Record
@@ -732,6 +754,8 @@ A narrated explainer is a different job from a travel cut. What made 113 work, a
 | 102–112 | **Live-first openings (§2b-data):** the first scene runs live from 0:08, and the postcard and route map follow it at ~0:30–1:00 as the bridge to the next place. The maps' leg animation must still read in order: 112's map moved to 3:05, where its first leg actually starts | Retention data for the new placement is due ~10/20 | Default now, pending the data re-check |
 | 113 | **Workflow explainer built as an HTML "keynote stage" rendered frame by frame** (headless Chrome, 2560×1440, `renderAt(t)` pure function of time; scenes keyed to TTS line starts so re-voicing a line re-times its visuals) + time-dilated page recordings + real-clip callbacks + synthesized UI sfx (ticks on step changes, key taps on typing, a chime when the lamp lights) | Two critic rounds + creator review (53 notes) + four independent reviewers; see ep 113 HANDOFF | Yes for any narrated explainer; the stage/recorder scripts live in 113's `edit/scripts` + `edit/stage` |
 | 122 | Report card as a through-line: a blank 「出游报告」 flashes after the intro, a small chip stamps each finding in the moment it happens (pip PNG, border 0, + tick), naps counted 1/2/3; the closing card becomes a pay-off. Also: music entry `"xf": 0.08` on a silent section = a hard music stop on the gag + one low note; a missing subject (no turtles) turned into a joke (spotlight 「今日海龟：1只（白色款）」, 「大概在这儿」 ring, 2 s pip of the real one from an earlier episode) | Panel round, awaiting his 审片 | Try again where a day has one countable thread |
+| 138 | Plant → payoff with a guide's own words: the termite tunnels explained in the morning ("the anteater follows this road"), then the anteater found the next day over his line "remember the tunnels?" | Viewer and director seats both named it unprompted; an inset of the tunnels plays over the line; creator's review pending | Try when a guide explains something that later appears |
+| 138 | Field-guide tally: a small card with portrait, name and one fact as each animal appears, then a grid at the end with "heard only" and "not met" lines | Cards read in ~3 s; the "not met" line keeps it honest; creator's review pending | Candidate for any counting episode |
 
 - **2026-10-20: the cover page (thumbnail/editorial.html) went stale.** 111/112 were re-picked on 10/16 (N2c / D2), but the review page still showed the 10/8 E/H set, and the creator thought the better covers were lost. Whenever a cover pick changes, rebuild the cover page around the current main and its A/B pair, with the compare sheet below. Check this before opening the pages for review.
 | 124 | **Neon-sign chapter titles** (`124 edit/scripts/neon_title.py`, no renderer change): the place name as a neon tube over the live shot — dim glass → two flickers → steady glow (filled Hiragino Sans GB W6 glyphs, white-hot core + two Gaussian glows), a thin cyan Latin line flickers on after; full-frame PNG-in-MOV alpha `pip` (w 1.0, border 0, fade 0, fades baked); synthesized `sfx/neon_on.wav` = 100 Hz mains hum + harmonics to 1.5 kHz gated by the same flicker curve + band-passed switch clicks. Paired with a sourced history note (1926, Shanghai's first neon sign on Nanjing Road) | Animatic over real frames read well; keep the text off the landmark (the 外滩 title first sat on the pearl tower → moved to the sky at x 0.27) | Pending review — for night city streets / neon districts |
